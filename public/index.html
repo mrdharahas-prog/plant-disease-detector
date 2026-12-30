@@ -6,228 +6,362 @@
 <title>Plant Disease Detector — AI Leaf Diagnosis Portal</title>
 <style>
 :root{
-  color-scheme:light dark;
-  --bg:#f4f7f4;
-  --card:#ffffff;
-  --card-alt:#eef4ee;
-  --border:#d5e2d6;
-  --text:#172219;
-  --muted:#516454;
-  --accent:#1f6f3b;
-  --accent-bright:#2e8b4e;
-  --accent-soft:#e2f2e7;
-  --warn:#b45309;
-  --warn-bg:#fef3c7;
-  --bad:#b91c1c;
-  --bad-bg:#fee2e2;
-  --ok:#166534;
-  --ok-bg:#dcfce7;
-  --shadow:0 8px 28px rgba(20,52,29,.08);
-  --radius:16px;
+  color-scheme:light;
+  --bg:#f2f3f5;
+  --surface:#ffffff;
+  --surface-alt:#f7f8fa;
+  --line:#e5e7ec;
+  --line-soft:#eff0f3;
+  --ink:#111113;
+  --muted:#737680;
+  --muted-light:#9ca0aa;
+  --pill-black:#111113;
+  --ok-bg:#e8f8ee;
+  --ok-ink:#147a3f;
+  --bad-bg:#fdecec;
+  --bad-ink:#c02626;
+  --warn-bg:#fff8e6;
+  --warn-line:#f0b429;
+  --warn-ink:#7a5200;
+  --radius-xl:30px;
+  --radius-lg:24px;
+  --radius-md:18px;
+  --shadow:0 12px 36px rgba(17,17,19,.05), 0 1px 2px rgba(17,17,19,.04);
+  --shadow-float:0 8px 20px rgba(17,17,19,.10);
 }
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#0d140f;
-    --card:#141f17;
-    --card-alt:#1a281e;
-    --border:#263a2b;
-    --text:#eaf2ec;
-    --muted:#9db1a1;
-    --accent:#4ade80;
-    --accent-bright:#22c55e;
-    --accent-soft:#173322;
-    --warn:#fbbf24;
-    --warn-bg:#33260b;
-    --bad:#f87171;
-    --bad-bg:#3a1616;
-    --ok:#4ade80;
-    --ok-bg:#143321;
-    --shadow:0 10px 30px rgba(0,0,0,.35);
-  }
-}
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
 body{
-  margin:0;
-  font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-  background:radial-gradient(circle at top right,rgba(46,139,78,.10),transparent 38%),var(--bg);
-  color:var(--text);
-  line-height:1.5;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.45;
+  -webkit-font-smoothing:antialiased;
 }
-.wrap{max-width:1120px;margin:0 auto;padding:24px 18px 48px}
-header{
-  display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;
-  margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--border);
+.wrap{max-width:1120px;margin:0 auto;padding:24px 18px 52px}
+
+/* ---- Minimal iOS Header ---- */
+.topbar{
+  display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;
+  margin-bottom:24px;padding:6px 4px;
 }
-.brand{display:flex;gap:14px;align-items:center}
-.logo{
-  width:46px;height:46px;border-radius:14px;
-  background:linear-gradient(135deg,#1f6f3b,#3ea85d);
-  color:#fff;display:grid;place-items:center;font-size:24px;box-shadow:var(--shadow);flex:none;
+.kicker{
+  margin:0 0 2px;font-size:.74rem;font-weight:600;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--muted);
 }
-h1{margin:0;font-size:1.55rem;letter-spacing:-.02em}
-.subtitle{margin:2px 0 0;color:var(--muted);font-size:.92rem}
-.pills{display:flex;flex-wrap:wrap;gap:8px}
+.topbar h1{
+  margin:0;font-size:clamp(1.7rem,3vw,2.25rem);font-weight:800;letter-spacing:-.035em;line-height:1.08;
+}
+.subtitle{margin:6px 0 0;color:var(--muted);font-size:.94rem;font-weight:450}
+.status-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .pill{
-  padding:5px 11px;border-radius:999px;font-size:.78rem;font-weight:600;
-  background:var(--accent-soft);color:var(--accent);border:1px solid var(--border);
+  display:inline-flex;align-items:center;gap:7px;
+  padding:8px 14px;border-radius:999px;font-size:.8rem;font-weight:600;
+  background:var(--surface);border:1px solid var(--line);color:var(--ink);
+  box-shadow:0 1px 2px rgba(17,17,19,.03);
 }
-.pill.live{display:inline-flex;align-items:center;gap:6px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--accent-bright)}
-.dot.off{background:var(--bad)}
+.pill.dark{background:var(--pill-black);border-color:var(--pill-black);color:#fff}
+.dot{width:8px;height:8px;border-radius:50%;background:#18a957}
+.dot.off{background:#dc2626}
+
+/* ---- Main iOS Grid ---- */
 .grid{display:grid;grid-template-columns:1fr 1.15fr;gap:20px;align-items:start}
 @media (max-width:860px){.grid{grid-template-columns:1fr}}
-.card{
-  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
-  padding:20px;box-shadow:var(--shadow);
+
+/* ---- Pure White iOS Cards ---- */
+.ios-card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius-xl);
+  padding:18px;
+  box-shadow:var(--shadow);
 }
-.card h2{margin:0 0 12px;font-size:1.05rem;letter-spacing:-.01em}
-.drop{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
-  border:2px dashed var(--accent-bright);border-radius:14px;padding:28px 18px;
-  text-align:center;cursor:pointer;background:var(--card-alt);transition:.15s ease;
+
+/* ---- Signature Ribbed / Fluted Gradient Textures (inspired by iOS mockup) ---- */
+.fluted{
+  position:relative;overflow:hidden;border-radius:var(--radius-lg);
+  padding:24px 22px 22px;color:#fff;isolation:isolate;
 }
-.drop:hover,.drop.drag{background:var(--accent-soft);transform:translateY(-1px)}
-.drop-icon{font-size:32px;line-height:1}
-.drop strong{font-size:.98rem}
-.drop span{font-size:.82rem;color:var(--muted)}
-.controls{
-  display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
-  margin-top:12px;font-size:.86rem;color:var(--muted);
+.fluted::before{
+  content:"";position:absolute;inset:0;z-index:-2;
 }
-.toggle{display:inline-flex;gap:8px;align-items:center;cursor:pointer;color:var(--text);font-weight:500}
-.samples-head{margin:18px 0 8px;font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-.samples{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fluted::after{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255,255,255,.17) 0px,
+      rgba(255,255,255,.17) 1px,
+      rgba(17,17,19,.05) 1px,
+      rgba(17,17,19,.05) 2px,
+      transparent 2px,
+      transparent 4px
+    );
+  mix-blend-mode:overlay;
+  opacity:.85;
+}
+.fluted-blue::before{
+  background:
+    radial-gradient(ellipse 60% 55% at 54% 48%, #3c18ff 0%, rgba(28,88,255,.85) 38%, transparent 72%),
+    radial-gradient(ellipse 55% 60% at 88% 18%, #00cfff 0%, transparent 65%),
+    radial-gradient(ellipse 65% 65% at 15% 88%, #00a2ff 0%, transparent 62%),
+    linear-gradient(135deg,#00b7f1 0%,#0f78f0 48%,#1e4de0 100%);
+}
+.fluted-warm::before{
+  background:
+    radial-gradient(ellipse 52% 65% at 32% 38%, #8d29e8 0%, rgba(168,52,216,.75) 40%, transparent 72%),
+    radial-gradient(ellipse 58% 60% at 62% 72%, #ee3058 0%, rgba(238,48,88,.72) 38%, transparent 70%),
+    radial-gradient(ellipse 60% 60% at 86% 24%, #dfaf56 0%, transparent 65%),
+    linear-gradient(135deg,#cfa554 0%,#b474d6 50%,#7f92f2 100%);
+}
+
+/* ---- Scan Hero Card (Left) ---- */
+.hero-title{
+  margin:0;font-size:clamp(1.65rem,2.6vw,2rem);font-weight:800;letter-spacing:-.035em;
+  line-height:1.08;text-shadow:0 2px 14px rgba(0,0,0,.14);
+}
+.hero-meta{
+  display:flex;align-items:center;gap:14px;margin-top:20px;
+}
+/* Vertical capsule meter (matching 8/10 & 2/4 pills in snapshot) */
+.v-meter{
+  width:18px;height:52px;border-radius:999px;
+  border:1.5px solid rgba(255,255,255,.78);
+  background:rgba(255,255,255,.16);
+  display:flex;align-items:flex-end;overflow:hidden;flex:none;
+}
+.v-meter>div{
+  width:100%;background:#fff;border-radius:999px;transition:height .4s ease;
+}
+.hero-stat strong{display:block;font-size:1.35rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.hero-stat span{font-size:.82rem;opacity:.92}
+.hero-actions{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;
+}
+.drop-trigger{
+  cursor:pointer;display:block;border-radius:var(--radius-lg);transition:transform .16s ease;
+}
+.drop-trigger:hover{transform:translateY(-2px)}
+.drop-trigger.drag{outline:3px dashed #111113;outline-offset:4px}
+.icon-circle{
+  width:46px;height:46px;border-radius:999px;
+  display:grid;place-items:center;cursor:pointer;border:1px solid var(--line);
+  background:var(--surface);color:var(--ink);flex:none;transition:transform .14s ease,background .14s ease;
+}
+.icon-circle:hover{transform:scale(1.04)}
+.icon-circle.glass{
+  background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.55);color:#fff;
+  backdrop-filter:blur(8px);
+}
+.icon-circle.white-fab{
+  width:52px;height:52px;background:#fff;border:none;color:var(--ink);box-shadow:var(--shadow-float);
+}
+.icon-circle svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+.controls-row{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+  padding:14px 4px 6px;
+}
+.ios-toggle{
+  display:inline-flex;align-items:center;gap:9px;font-size:.86rem;font-weight:600;
+  color:var(--ink);cursor:pointer;
+}
+.ios-toggle input{
+  appearance:none;width:42px;height:25px;border-radius:999px;background:#d8dce2;
+  position:relative;cursor:pointer;transition:background .18s ease;flex:none;margin:0;
+}
+.ios-toggle input::after{
+  content:"";position:absolute;top:2.5px;left:2.5px;width:20px;height:20px;
+  border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.18);transition:transform .18s ease;
+}
+.ios-toggle input:checked{background:var(--ink)}
+.ios-toggle input:checked::after{transform:translateX(17px)}
+.file-meta{font-size:.8rem;color:var(--muted)}
+
+.section-kicker{
+  margin:16px 4px 10px;font-size:.72rem;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--muted);
+}
+.samples{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 @media (max-width:480px){.samples{grid-template-columns:repeat(2,1fr)}}
 .sample-btn{
-  padding:0;border:1px solid var(--border);border-radius:10px;background:var(--card-alt);
-  color:var(--text);cursor:pointer;overflow:hidden;text-align:left;transition:.15s ease;
+  padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface-alt);
+  color:var(--ink);cursor:pointer;overflow:hidden;text-align:left;transition:transform .15s ease,border-color .15s ease;
 }
-.sample-btn:hover{border-color:var(--accent-bright);transform:translateY(-1px)}
+.sample-btn:hover{border-color:var(--ink);transform:translateY(-2px)}
 .sample-btn img{width:100%;height:70px;object-fit:cover;display:block}
-.sample-btn span{display:block;padding:5px 7px;font-size:.73rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.sample-btn span{display:block;padding:6px 8px;font-size:.75rem;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---- Diagnosis Panel (Right) ---- */
+.diag-card{padding:0;overflow:hidden}
+.diag-hero{border-radius:0;min-height:168px;display:flex;flex-direction:column;justify-content:space-between}
+.diag-hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.diag-badges{display:flex;flex-wrap:wrap;gap:6px}
+.frosted-badge{
+  padding:5px 11px;border-radius:999px;font-size:.74rem;font-weight:700;
+  background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.5);color:#fff;
+  backdrop-filter:blur(8px);
+}
+.frosted-badge.bad{background:rgba(192,38,38,.78);border-color:rgba(255,255,255,.4)}
+.frosted-badge.ok{background:rgba(20,122,63,.78);border-color:rgba(255,255,255,.4)}
+.diag-body{padding:18px 20px 20px}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
 .pic-box{
-  margin:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--card-alt);
+  margin:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--surface-alt);
 }
 .pic-box img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
-.pic-box figcaption{padding:6px 10px;font-size:.76rem;color:var(--muted);text-align:center}
-.empty{
-  padding:36px 18px;text-align:center;color:var(--muted);
-  border:1px dashed var(--border);border-radius:12px;background:var(--card-alt);
+.pic-box figcaption{padding:7px 10px;font-size:.75rem;font-weight:500;color:var(--muted);text-align:center}
+
+.empty-state{
+  padding:28px 18px;text-align:center;color:var(--muted);
+  border:1px dashed var(--line);border-radius:20px;background:var(--surface-alt);font-size:.9rem;
 }
 .spinner{
-  display:inline-block;width:16px;height:16px;border:2px solid var(--border);
-  border-top-color:var(--accent-bright);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:8px;
+  display:inline-block;width:16px;height:16px;border:2px solid var(--line);
+  border-top-color:var(--ink);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:8px;
 }
 @keyframes spin{to{transform:rotate(360deg)}}
-.res-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px}
-.res-title{margin:0;font-size:1.25rem;letter-spacing:-.01em}
-.res-crop{font-size:.82rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-.badge{padding:4px 12px;border-radius:999px;font-size:.78rem;font-weight:700}
-.badge.healthy{background:var(--ok-bg);color:var(--ok)}
-.badge.diseased{background:var(--bad-bg);color:var(--bad)}
-.badge.part{background:var(--accent-soft);color:var(--accent);border:1px solid var(--border);margin-right:6px}
-.meter-row{display:flex;align-items:center;gap:10px;margin:8px 0 14px}
-.bar{flex:1;height:10px;background:var(--card-alt);border:1px solid var(--border);border-radius:999px;overflow:hidden}
-.bar>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-bright));border-radius:999px;transition:width .35s ease}
-.pct{font-weight:700;font-size:.95rem;min-width:52px;text-align:right}
-.top3{margin:0 0 16px;display:grid;gap:6px}
-.top3-row{display:grid;grid-template-columns:1fr 78px 46px;gap:8px;align-items:center;font-size:.82rem}
-.mini-bar{height:6px;background:var(--card-alt);border-radius:999px;overflow:hidden}
-.mini-bar>div{height:100%;background:var(--accent-bright);border-radius:999px}
-.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+
+.top3{margin:0 0 18px;display:grid;gap:8px}
+.top3-row{display:grid;grid-template-columns:1fr 84px 48px;gap:10px;align-items:center;font-size:.83rem;font-weight:550}
+.mini-bar{height:7px;background:var(--surface-alt);border:1px solid var(--line-soft);border-radius:999px;overflow:hidden}
+.mini-bar>div{height:100%;background:var(--ink);border-radius:999px}
+
+/* iOS pill tabs (Today / Tomorrow style) */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .tab{
-  padding:7px 14px;border:1px solid var(--border);border-radius:999px;
-  background:var(--card-alt);color:var(--text);font-size:.84rem;font-weight:600;cursor:pointer;
+  padding:8px 18px;border:1px solid var(--line);border-radius:999px;
+  background:var(--surface);color:var(--ink);font-size:.84rem;font-weight:650;cursor:pointer;
+  transition:background .15s ease,color .15s ease,border-color .15s ease;
 }
-.tab.on{background:var(--accent-bright);border-color:var(--accent-bright);color:#fff}
-.remedy-list{margin:0 0 14px;padding-left:20px;font-size:.92rem}
-.remedy-list li{margin-bottom:5px}
+.tab.on{background:var(--pill-black);border-color:var(--pill-black);color:#fff}
+
+/* iOS checklist rows with hairline dividers */
+.ios-list{list-style:none;padding:0;margin:0 0 16px}
+.ios-list li{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:11px 2px;border-bottom:1px solid var(--line-soft);font-size:.9rem;color:var(--ink);
+}
+.ios-list li:last-child{border-bottom:none}
+.check-ring{
+  width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);
+  display:grid;place-items:center;flex:none;margin-top:1px;color:var(--ink);background:var(--surface-alt);
+}
+.check-ring svg{width:12px;height:12px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
 .callout{
-  padding:10px 12px;border-radius:10px;font-size:.83rem;
-  border-left:4px solid var(--warn);background:var(--warn-bg);color:var(--text);
+  padding:12px 14px;border-radius:16px;font-size:.84rem;font-weight:500;
+  border:1px solid #f4dc9b;background:var(--warn-bg);color:var(--warn-ink);
 }
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+.closest{font-size:.82rem;color:var(--muted);margin:10px 0 0}
+
+/* ---- Stats Row ---- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
 @media (max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}}
 .stat{
-  background:var(--card);border:1px solid var(--border);border-radius:14px;
-  padding:14px 16px;box-shadow:var(--shadow);
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);
+  padding:16px 18px;box-shadow:var(--shadow);
 }
-.stat .v{font-size:1.35rem;font-weight:800;color:var(--accent);letter-spacing:-.02em}
-.stat .k{font-size:.78rem;color:var(--muted);font-weight:600}
+.stat .v{font-size:1.55rem;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+.stat .k{font-size:.76rem;color:var(--muted);font-weight:600;margin-top:2px}
+
+/* ---- Info & Crop Browser ---- */
 .section{margin-top:20px}
-.steps-list{margin:0 0 14px;padding-left:20px;font-size:.88rem;color:var(--muted)}
-.steps-list li{margin-bottom:4px}
-.steps-list b{color:var(--text)}
-.chips-label{margin:12px 0 6px;font-size:.82rem;font-weight:700;color:var(--muted)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{
-  padding:5px 12px;border-radius:999px;font-size:.78rem;
-  background:var(--card-alt);border:1px solid var(--border);color:var(--text);
-  font-weight:600;cursor:pointer;transition:.15s ease;
+.section h2{margin:0 0 12px;font-size:1.12rem;font-weight:800;letter-spacing:-.02em}
+.steps-list{list-style:none;padding:0;margin:0 0 16px}
+.steps-list li{
+  display:flex;align-items:flex-start;gap:12px;padding:10px 2px;
+  border-bottom:1px solid var(--line-soft);font-size:.9rem;color:var(--muted);
 }
-.chip:hover{border-color:var(--accent-bright);color:var(--accent)}
-.chip.on{background:var(--accent-bright);border-color:var(--accent-bright);color:#fff}
+.steps-list li:last-child{border-bottom:none}
+.steps-list b{color:var(--ink)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  padding:8px 15px;border-radius:999px;font-size:.81rem;
+  background:var(--surface);border:1px solid var(--line);color:var(--ink);
+  font-weight:600;cursor:pointer;transition:all .15s ease;
+}
+.chip:hover{border-color:var(--ink)}
+.chip.on{background:var(--pill-black);border-color:var(--pill-black);color:#fff}
+
 .crop-detail{
-  margin-top:12px;padding:12px 14px;border:1px solid var(--border);
-  border-radius:12px;background:var(--card-alt);
+  margin-top:14px;padding:14px 16px;border:1px solid var(--line);
+  border-radius:20px;background:var(--surface-alt);
 }
 .crop-detail-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px}
-.crop-detail-head strong{font-size:.95rem;color:var(--accent)}
-.crop-detail-head span{font-size:.78rem;color:var(--muted)}
-.crop-diseases{margin:0;padding-left:4px;font-size:.86rem;display:grid;gap:5px}
-.crop-diseases li{display:flex;align-items:center;gap:8px;list-style:none}
-.crop-diseases li::before{content:'\2022';color:var(--accent);font-weight:700}
-.crop-diseases .mini-badge{
-  padding:1px 7px;border-radius:999px;font-size:.68rem;font-weight:700;
+.crop-detail-head strong{font-size:1rem;font-weight:800;letter-spacing:-.02em}
+.crop-detail-head span{font-size:.78rem;color:var(--muted);font-weight:600}
+.crop-diseases{list-style:none;margin:0;padding:0;display:grid}
+.crop-diseases li{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 2px;border-bottom:1px solid var(--line);font-size:.87rem;font-weight:500;
 }
-.crop-diseases .mini-badge.healthy{background:var(--ok-bg);color:var(--ok)}
-.crop-diseases .mini-badge.diseased{background:var(--bad-bg);color:var(--bad)}
-.hist-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.btn-ghost{
-  padding:5px 11px;border-radius:8px;border:1px solid var(--border);
-  background:var(--card-alt);color:var(--muted);font-size:.8rem;font-weight:600;cursor:pointer;
-}
-.hist{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.crop-diseases li:last-child{border-bottom:none}
+.mini-badge{padding:3px 9px;border-radius:999px;font-size:.7rem;font-weight:700}
+.mini-badge.healthy{background:var(--ok-bg);color:var(--ok)}
+.mini-badge.diseased{background:var(--bad-bg);color:var(--bad)}
+
+/* ---- Scan History ---- */
+.hist-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.hist{list-style:none;padding:0;margin:0}
 .hist li{
-  display:flex;justify-content:space-between;gap:12px;padding:8px 10px;
-  border-radius:9px;background:var(--card-alt);font-size:.84rem;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:11px 2px;border-bottom:1px solid var(--line-soft);font-size:.88rem;
 }
-footer{margin-top:28px;text-align:center;color:var(--muted);font-size:.8rem}
+.hist li:last-child{border-bottom:none}
+.hist .hist-right{font-size:.8rem;color:var(--muted);font-weight:600;white-space:nowrap}
+
+footer{
+  margin-top:30px;padding:0 8px;text-align:center;color:var(--muted);font-size:.82rem;
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div class="brand">
-      <div class="logo" aria-hidden="true">&#127807;</div>
-      <div>
-        <h1>Plant Disease Detector</h1>
-        <p class="subtitle">AI-powered leaf disease diagnosis &amp; remedy portal</p>
-      </div>
+  <header class="topbar">
+    <div>
+      <p class="kicker">Plant Health</p>
+      <h1>Plant Disease Detector</h1>
+      <p class="subtitle">AI-powered leaf disease diagnosis &amp; remedy portal</p>
     </div>
-    <div class="pills">
-      <span class="pill live"><span class="dot" id="statusDot"></span><span id="statusText">Checking API...</span></span>
-      <span class="pill" id="archPill">EfficientNet-B0 Multi-Head</span>
-      <span class="pill" id="scopePill">87 Classes &bull; Multi-Part</span>
+    <div class="status-row">
+      <span class="pill"><span class="dot" id="statusDot"></span><span id="statusText">Checking API...</span></span>
+      <span class="pill dark" id="scopePill">87 Classes &bull; Multi-Part</span>
     </div>
   </header>
 
   <main class="grid">
-    <section class="card">
-      <h2>1. Upload or capture a leaf photo</h2>
-      <label id="drop" class="drop">
-        <span class="drop-icon" aria-hidden="true">&#128247;</span>
-        <strong>Tap to take / choose a leaf photo, or drag &amp; drop here</strong>
-        <span>JPEG, PNG, or WebP &bull; Auto-resized before upload for fast diagnosis</span>
+    <!-- Left Card: Blue fluted iOS scan hero + quick samples -->
+    <section class="ios-card">
+      <label id="drop" class="drop-trigger" aria-label="Upload or capture a plant photo">
         <input id="file" type="file" accept="image/*" capture="environment" hidden>
+        <div class="fluted fluted-blue">
+          <h2 class="hero-title">Scan a<br>Plant Photo</h2>
+          <div class="hero-meta">
+            <div class="v-meter" aria-hidden="true"><div style="height:82%"></div></div>
+            <div class="hero-stat">
+              <strong id="heroClasses">87</strong>
+              <span>classes across leaf, stem &amp; fruit</span>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <span class="icon-circle glass" aria-hidden="true" title="Camera / Photo">
+              <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </span>
+            <span class="icon-circle white-fab" aria-hidden="true" title="Add photo">
+              <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </span>
+          </div>
+        </div>
       </label>
-      <div class="controls">
-        <label class="toggle"><input id="explain" type="checkbox" checked> Include occlusion heatmap</label>
-        <span id="fileInfo">Ready for image</span>
+
+      <div class="controls-row">
+        <label class="ios-toggle"><input id="explain" type="checkbox" checked> Heatmap overlay</label>
+        <span id="fileInfo" class="file-meta">Tap + or drop a photo</span>
       </div>
 
-      <p class="samples-head">Quick test samples (click to run live)</p>
+      <p class="section-kicker">Quick test samples</p>
       <div class="samples">
         <button class="sample-btn" type="button" data-src="/demo/healthy_1.jpg">
           <img src="/demo/healthy_1.jpg" alt="Healthy tomato leaf"><span>Healthy Leaf</span>
@@ -250,12 +384,33 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:.8rem}
       </div>
     </section>
 
-    <section class="card">
-      <h2>2. Diagnosis &amp; recommended remedies</h2>
-      <div id="pics" class="pics" hidden></div>
-      <div id="out">
-        <div class="empty">
-          Upload a clear photo of a single leaf (or click one of the quick test samples) to view the predicted disease, confidence score, occlusion heatmap, and organic/chemical/prevention guidance.
+    <!-- Right Card: Warm fluted iOS diagnosis hero + checklist remedies -->
+    <section class="ios-card diag-card">
+      <div class="fluted fluted-warm diag-hero">
+        <div class="diag-hero-top">
+          <div>
+            <p class="kicker" style="color:rgba(255,255,255,.88)" id="diagCrop">Ready to diagnose</p>
+            <h2 class="hero-title" id="diagTitle">Diagnosis &amp;<br>Remedies</h2>
+          </div>
+          <div class="diag-badges" id="diagBadges">
+            <span class="frosted-badge" id="archBadge">EfficientNet-B0</span>
+          </div>
+        </div>
+        <div class="hero-meta">
+          <div class="v-meter" aria-hidden="true"><div id="diagMeterFill" style="height:28%"></div></div>
+          <div class="hero-stat">
+            <strong id="diagScore">&mdash;</strong>
+            <span id="diagScoreLabel">confidence score</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="diag-body">
+        <div id="pics" class="pics" hidden></div>
+        <div id="out">
+          <div class="empty-state">
+            Tap the <strong>+</strong> button on the blue card or choose a quick test sample to view the detected plant part, disease diagnosis, heatmap, and remedy checklist.
+          </div>
         </div>
       </div>
     </section>
@@ -268,23 +423,25 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:.8rem}
     <div class="stat"><div class="v">3,635</div><div class="k">Held-Out Test Images</div></div>
   </section>
 
-  <section class="card section" aria-labelledby="how-heading">
+  <section class="ios-card section" aria-labelledby="how-heading">
     <h2 id="how-heading">How it works &amp; supported crops</h2>
     <ul class="steps-list">
-      <li><b>Resize &amp; crop:</b> image is resized client-side, then center-cropped to 224&times;224</li>
-      <li><b>Analyze:</b> EfficientNet-B0 ONNX predicts both the plant part and disease</li>
-      <li><b>Safety gate:</b> rejects soil/background and low-confidence (&lt; 0.60) photos</li>
-      <li><b>Explain &amp; advise:</b> generates occlusion heatmap and organic, chemical &amp; prevention steps</li>
+      <li><span class="check-ring" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span><span><b>Resize &amp; crop:</b> image is resized client-side, then center-cropped to 224&times;224</span></li>
+      <li><span class="check-ring" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span><span><b>Analyze:</b> EfficientNet-B0 ONNX predicts both the plant part and disease</span></li>
+      <li><span class="check-ring" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span><span><b>Safety gate:</b> rejects soil/background and low-confidence (&lt; 0.60) photos</span></li>
+      <li><span class="check-ring" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span><span><b>Explain &amp; advise:</b> generates occlusion heatmap and organic, chemical &amp; prevention steps</span></li>
     </ul>
-    <p class="chips-label">Supported crops (click a crop to view recorded diseases):</p>
+    <p class="section-kicker" style="margin-top:8px">Supported crops &mdash; tap a crop to view recorded diseases</p>
     <div id="cropChips" class="chips"></div>
     <div id="cropDetail" class="crop-detail" hidden></div>
   </section>
 
-  <section class="card section">
+  <section class="ios-card section">
     <div class="hist-head">
       <h2 style="margin:0">Recent scan history</h2>
-      <button id="clearHist" class="btn-ghost" type="button">Clear</button>
+      <button id="clearHist" class="icon-circle" type="button" title="Clear history" aria-label="Clear scan history" style="width:38px;height:38px">
+        <svg viewBox="0 0 24 24" style="width:17px;height:17px"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+      </button>
     </div>
     <ul id="hist" class="hist"></ul>
   </section>
@@ -303,15 +460,37 @@ const el=(tag,text,parent,cls)=>{
   if(parent)parent.append(e);
   return e;
 };
+const makeCheckIcon=()=>{
+  const span=el('span','',null,'check-ring');
+  span.setAttribute('aria-hidden','true');
+  span.innerHTML='<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
+  return span;
+};
+const resetDiagHero=()=>{
+  $('diagCrop').textContent='Ready to diagnose';
+  $('diagTitle').innerHTML='Diagnosis &amp;<br>Remedies';
+  $('diagScore').textContent='\u2014';
+  $('diagScoreLabel').textContent='confidence score';
+  $('diagMeterFill').style.height='28%';
+  const b=$('diagBadges');b.replaceChildren();
+  el('span','EfficientNet-B0',b,'frosted-badge');
+};
 const readHist=()=>{try{return JSON.parse(localStorage.getItem('pdd_hist'))||[]}catch{return []}};
 function renderHistory(){
   const ul=$('hist');ul.replaceChildren();
   const items=readHist();
-  if(!items.length){el('li','No scans yet in this session.',ul);return}
+  if(!items.length){
+    const li=el('li','',ul);
+    el('span','No scans yet in this session.',li).style.color='var(--muted)';
+    return;
+  }
   items.forEach(item=>{
     const li=el('li','',ul);
-    el('span',item.name,li);
-    el('span',`${item.pct} • ${item.time}`,li);
+    const left=el('span','',li);
+    left.style.display='inline-flex';left.style.alignItems='center';left.style.gap='10px';
+    left.append(makeCheckIcon());
+    el('span',item.name,left);
+    el('span',`${item.pct} • ${item.time}`,li,'hist-right');
   });
 }
 function shrink(file,max=1024){
@@ -330,6 +509,7 @@ function shrink(file,max=1024){
     im.src=url;
   });
 }
+
 let CROP_MAP={};
 let ACTIVE_CROP=null;
 
@@ -388,9 +568,9 @@ async function loadHealth(){
     const d=await r.json();
     $('statusDot').classList.remove('off');
     $('statusText').textContent='API Online';
-    if(d.crops&&d.crops.length){
-      $('scopePill').textContent=d.multi_head?`${d.num_classes} Classes • Leaf/Stem/Fruit/Soil`:`${d.num_classes} Classes • ${d.crops.length} Crops`;
-      $('archPill').textContent=d.multi_head?'EfficientNet-B0 Multi-Head':'MobileNetV2 ONNX';
+    if(d.num_classes){
+      $('heroClasses').textContent=String(d.num_classes);
+      $('scopePill').textContent=d.multi_head?`${d.num_classes} Classes • Leaf/Stem/Fruit/Soil`:`${d.num_classes} Classes • ${(d.crops||[]).length} Crops`;
     }
     loadCropBrowser();
   }catch{
@@ -398,6 +578,7 @@ async function loadHealth(){
     $('statusText').textContent='API Offline';
   }
 }
+
 async function scan(file){
   if(!file)return;
   const pics=$('pics'),out=$('out');
@@ -406,9 +587,12 @@ async function scan(file){
   const orig=el('img','',fig1);orig.alt='Uploaded image';orig.src=URL.createObjectURL(file);
   el('figcaption','Uploaded image',fig1);
   $('fileInfo').textContent=`${file.name} (${(file.size/1024).toFixed(0)} KB)`;
-    const loading=el('div','',out);
-    el('span','',loading,'spinner');
-    loading.append('Analyzing plant part & disease...');
+  $('diagCrop').textContent='Scanning';
+  $('diagTitle').textContent='Analyzing...';
+  $('diagScore').textContent='...';
+  const loading=el('div','',out,'empty-state');
+  el('span','',loading,'spinner');
+  loading.append('Analyzing plant part & disease...');
   const img=await shrink(file);
   const body=new FormData();
   body.append('file',img,img===file?file.name:'leaf.jpg');
@@ -418,9 +602,16 @@ async function scan(file){
     const d=await r.json();
     out.replaceChildren();
     if(!r.ok||!d.ok){
+      $('diagCrop').textContent='Not detected';
+      $('diagTitle').textContent='Unable to diagnose';
+      $('diagScore').textContent='\u2014';
+      $('diagScoreLabel').textContent='try a clearer photo';
+      $('diagMeterFill').style.height='12%';
+      const b=$('diagBadges');b.replaceChildren();
+      if(d.part){el('span',d.part[0].toUpperCase()+d.part.slice(1),b,'frosted-badge')}
       el('p',d.reason||d.detail||'Prediction failed.',out,'callout');
       if(d.top3&&d.top3.length){
-        el('p','Closest guesses: '+d.top3.map(t=>`${t.name} ${(t.p*100).toFixed(1)}%`).join(', '),out,'subtitle');
+        el('p','Closest guesses: '+d.top3.map(t=>`${t.name} ${(t.p*100).toFixed(1)}%`).join(', '),out,'closest');
       }
       return;
     }
@@ -429,48 +620,55 @@ async function scan(file){
       const hm=el('img','',fig2);hm.alt='Occlusion sensitivity heatmap';hm.src=d.heatmap;
       el('figcaption','Red: regions driving prediction',fig2);
     }
-    el('div',d.crop,out,'res-crop');
-    const head=el('div','',out,'res-head');
-    el('h3',d.disease,head,'res-title');
-    const badgeWrap=el('div','',head);
+    const pct=(d.confidence*100).toFixed(1);
+    $('diagCrop').textContent=d.crop;
+    $('diagTitle').textContent=d.disease;
+    $('diagScore').textContent=`${pct}%`;
+    $('diagScoreLabel').textContent='confidence score';
+    $('diagMeterFill').style.height=`${Math.max(10,Math.min(100,d.confidence*100))}%`;
+    const badges=$('diagBadges');badges.replaceChildren();
     if(d.part){
       const pPct=d.part_confidence!=null?` ${(d.part_confidence*100).toFixed(0)}%`:'';
-      el('span',`${d.part[0].toUpperCase()+d.part.slice(1)}${pPct}`,badgeWrap,'badge part');
+      el('span',`${d.part[0].toUpperCase()+d.part.slice(1)}${pPct}`,badges,'frosted-badge');
     }
-    el('span',d.status==='healthy'?'Healthy':'Diseased',badgeWrap,'badge '+(d.status==='healthy'?'healthy':'diseased'));
-    const meter=el('div','',out,'meter-row');
-    const bar=el('div','',meter,'bar');
-    el('div','',bar).style.width=(d.confidence*100).toFixed(1)+'%';
-    el('span',(d.confidence*100).toFixed(1)+'%',meter,'pct');
+    el('span',d.status==='healthy'?'Healthy':'Diseased',badges,'frosted-badge '+(d.status==='healthy'?'ok':'bad'));
+
     const topBox=el('div','',out,'top3');
     d.top3.forEach(t=>{
       const row=el('div','',topBox,'top3-row');
       el('span',t.name,row);
       const mb=el('div','',row,'mini-bar');
       el('div','',mb).style.width=(t.p*100).toFixed(1)+'%';
-      el('span',(t.p*100).toFixed(1)+'%',row);
+      el('span',(t.p*100).toFixed(1)+'%',row).style.textAlign='right';
     });
+
     const tabs=el('div','',out,'tabs');
-    const list=el('ul','',out,'remedy-list');
+    const list=el('ul','',out,'ios-list');
     ['organic','chemical','prevention'].forEach(k=>{
       const b=el('button',k[0].toUpperCase()+k.slice(1),tabs,'tab');
       b.type='button';
       b.onclick=()=>{
         [...tabs.children].forEach(x=>x.classList.toggle('on',x===b));
         list.replaceChildren();
-        (d.remedy[k]||[]).forEach(t=>el('li',t,list));
+        (d.remedy[k]||[]).forEach(t=>{
+          const li=el('li','',list);
+          li.append(makeCheckIcon());
+          el('span',t,li);
+        });
       };
     });
     tabs.firstChild.click();
     el('div','Follow the product label and waiting period before harvest. Confirm chemical use with your local agriculture officer.',out,'callout');
-    const entry={name:d.remedy.name,pct:(d.confidence*100).toFixed(1)+'%',time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
+    const entry={name:d.remedy.name,pct:`${pct}%`,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
     try{localStorage.setItem('pdd_hist',JSON.stringify([entry,...readHist()].slice(0,8)))}catch{}
     renderHistory();
   }catch{
+    resetDiagHero();
     out.replaceChildren();
     el('p','Could not reach the prediction API. Please try again in a moment.',out,'callout');
   }
 }
+
 $('file').onchange=e=>{scan(e.target.files[0]);e.target.value=''};
 $('clearHist').onclick=()=>{try{localStorage.removeItem('pdd_hist')}catch{}renderHistory()};
 const drop=$('drop');
