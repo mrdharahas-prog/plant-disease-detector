@@ -86,7 +86,7 @@ def test_home_page_served(client: TestClient) -> None:
     resp = client.get("/")
     assert resp.status_code == 200
     assert "Plant Disease Detector" in resp.text
-    demo_resp = client.get("/demo/healthy_1.jpg")
+    demo_resp = client.get("/demo/apple_scab_field.jpg")
     assert demo_resp.status_code == 200
     assert demo_resp.headers["content-type"].startswith("image/")
 
