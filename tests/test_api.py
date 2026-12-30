@@ -37,7 +37,7 @@ def client() -> TestClient:
 
 def test_remedies_schema_complete() -> None:
     remedies = json.loads(REMEDIES_PATH.read_text(encoding="utf-8"))
-    assert len(remedies) == 38
+    assert len(remedies) >= 38
     required = {"crop", "disease", "name", "status", "organic", "chemical", "prevention"}
     for label, entry in remedies.items():
         assert required.issubset(entry.keys()), f"Missing keys for {label}"

@@ -235,7 +235,7 @@ def occlusion_map(img: Image.Image, target_idx: int, base_prob: float) -> str | 
         probs_grid = np.array([predict_batch([item])[0, target_idx] for item in occluded], dtype=np.float32)
 
     heat = np.maximum(0.0, base_prob - probs_grid).reshape(grid, grid)
-    if float(heat.max()) < 0.02:
+    if float(heat.max()) < 0.005:
         return None
     mask = Image.fromarray((heat / heat.max() * 170).astype(np.uint8)).resize(
         (IMAGE_SIZE, IMAGE_SIZE), Image.BILINEAR
@@ -306,6 +306,14 @@ UPLOAD_FILES = File(...)
 EXPLAIN_QUERY = Query(True, description="Include base64 occlusion sensitivity heatmap.")
 
 
+def _format_part_label(part: str | None) -> str | None:
+    if not part:
+        return None
+    if part == "other_or_soil":
+        return "Soil / Background"
+    return part.replace("_", " ").title()
+
+
 def _build_prediction_response(
     probs_row: np.ndarray,
     part_probs_row: np.ndarray | None,
@@ -326,6 +334,7 @@ def _build_prediction_response(
             resp = {
                 "ok": False,
                 "part": detected_part,
+                "part_label": _format_part_label(detected_part),
                 "part_confidence": part_conf,
                 "reason": "This looks like soil or background rather than an infected plant leaf, stem, root, or fruit.",
             }
@@ -351,6 +360,7 @@ def _build_prediction_response(
         resp = {
             "ok": False,
             "part": detected_part,
+            "part_label": _format_part_label(detected_part),
             "part_confidence": part_conf,
             "reason": (
                 f"Low confidence ({confidence * 100:.1f}%). "
@@ -382,6 +392,7 @@ def _build_prediction_response(
         "disease": remedy["disease"],
         "status": remedy["status"],
         "part": detected_part,
+        "part_label": _format_part_label(detected_part),
         "part_confidence": part_conf,
         "confidence": confidence,
         "remedy": remedy,

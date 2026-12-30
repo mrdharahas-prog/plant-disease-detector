@@ -676,5 +676,176 @@
       "Check leaves weekly.",
       "Keep spacing, mulch and base watering."
     ]
+  },
+  "datasets___Apple_Scab_Leaf": {
+    "crop": "Apple",
+    "disease": "Apple scab",
+    "name": "Apple — Apple scab",
+    "status": "diseased",
+    "organic": [
+      "Rake and destroy fallen leaves to cut overwintering fungal spores.",
+      "Prune the canopy for airflow and sunlight penetration.",
+      "Preventive sulfur or copper sprays may help in wet spring weather per label."
+    ],
+    "chemical": [
+      "Last option: protective fungicide such as captan or mancozeb per local label and agriculture officer guidance."
+    ],
+    "prevention": [
+      "Choose scab-resistant apple cultivars.",
+      "Avoid late-day overhead irrigation."
+    ]
+  },
+  "datasets___Corn_rust_leaf": {
+    "crop": "Corn (maize)",
+    "disease": "Common rust",
+    "name": "Corn (maize) — Common rust",
+    "status": "diseased",
+    "organic": [
+      "Mild infections often need no spray; monitor spread before silking.",
+      "Remove volunteer corn plants and maintain balanced nutrition."
+    ],
+    "chemical": [
+      "Last option: labeled fungicide (mancozeb or triazole/strobilurin) only for severe outbreaks, per agriculture officer."
+    ],
+    "prevention": [
+      "Grow rust-resistant maize hybrids.",
+      "Plant early in the recommended sowing window."
+    ]
+  },
+  "datasets___RoughBark": {
+    "crop": "Cinnamon (stem)",
+    "disease": "Rough bark disease",
+    "name": "Cinnamon (stem) — Rough bark disease",
+    "status": "diseased",
+    "organic": [
+      "Prune and destroy heavily affected bark branches and dead twigs.",
+      "Improve plantation drainage, sunlight, and spacing to lower bark wetness."
+    ],
+    "chemical": [
+      "Last option: copper-based protective spray on affected stems only as advised by your local agriculture officer."
+    ],
+    "prevention": [
+      "Sanitize pruning knives between plants.",
+      "Avoid mechanical stem wounds during harvesting."
+    ]
+  },
+  "datasets___StripeCanker": {
+    "crop": "Cinnamon (stem)",
+    "disease": "Stripe canker",
+    "name": "Cinnamon (stem) — Stripe canker",
+    "status": "diseased",
+    "organic": [
+      "Remove infected stem tissue with a clean knife and destroy diseased cuttings.",
+      "Apply approved Trichoderma-based paste or protective wound cover where recommended."
+    ],
+    "chemical": [
+      "Last option: consult your local agriculture officer for labeled copper or metalaxyl stem treatments."
+    ],
+    "prevention": [
+      "Avoid harvesting or pruning during heavy rain.",
+      "Improve field drainage around the root collar."
+    ]
+  },
+  "datasets___blossom": {
+    "crop": "Tomato (fruit)",
+    "disease": "Blossom-end rot",
+    "name": "Tomato (fruit) — Blossom-end rot",
+    "status": "diseased",
+    "organic": [
+      "Remove severely affected fruits so the plant directs energy to healthy fruit.",
+      "Maintain steady, even soil watering and apply organic mulch to prevent moisture swings."
+    ],
+    "chemical": [
+      "No fungicide cures this calcium-transport disorder. Consult your agriculture officer before using foliar calcium sprays."
+    ],
+    "prevention": [
+      "Water consistently at the base rather than alternating dry and soaked soil.",
+      "Test soil pH (target 6.0-6.8) and avoid excess nitrogen fertilizer."
+    ]
+  },
+  "datasets___anthracnose": {
+    "crop": "Tomato (fruit)",
+    "disease": "Anthracnose",
+    "name": "Tomato (fruit) — Anthracnose",
+    "status": "diseased",
+    "organic": [
+      "Harvest ripe fruit promptly and remove/destroy sunken spotted fruits.",
+      "Mulch beneath plants to stop soil-borne fungal splash onto fruits."
+    ],
+    "chemical": [
+      "Last option: labeled protective fungicide (e.g., mancozeb or azoxystrobin) following pre-harvest waiting periods."
+    ],
+    "prevention": [
+      "Stake plants to keep fruit off damp soil.",
+      "Rotate away from tomato, pepper, and potato for 2-3 years."
+    ]
+  },
+  "datasets___buck": {
+    "crop": "Tomato (fruit)",
+    "disease": "Buckeye rot",
+    "name": "Tomato (fruit) — Buckeye rot",
+    "status": "diseased",
+    "organic": [
+      "Pick and destroy affected low-hanging fruits immediately.",
+      "Improve drainage and mulch beds to prevent rain splash from soil."
+    ],
+    "chemical": [
+      "Last option: protective copper or mancozeb spray per label and local agriculture officer advice."
+    ],
+    "prevention": [
+      "Stake and prune lower foliage so fruit stays dry and above soil.",
+      "Avoid flood/overhead irrigation."
+    ]
+  },
+  "datasets___catfaced": {
+    "crop": "Tomato (fruit)",
+    "disease": "Catfacing disorder",
+    "name": "Tomato (fruit) — Catfacing disorder",
+    "status": "diseased",
+    "organic": [
+      "This is a physiological/pollination deformity, not an infection; healthy tissue remains edible.",
+      "Maintain balanced nutrition and prune modestly to avoid abrupt temperature stress."
+    ],
+    "chemical": [
+      "No chemical spray is needed or effective."
+    ],
+    "prevention": [
+      "Transplant after cool night temperatures subside.",
+      "Avoid excessive nitrogen early in flowering."
+    ]
+  },
+  "datasets___crack": {
+    "crop": "Tomato (fruit)",
+    "disease": "Fruit cracking",
+    "name": "Tomato (fruit) — Fruit cracking",
+    "status": "diseased",
+    "organic": [
+      "Harvest cracked fruit promptly to prevent secondary mold or rot.",
+      "Keep watering steady and apply mulch to buffer sudden moisture changes."
+    ],
+    "chemical": [
+      "No chemical spray needed for physiological cracking."
+    ],
+    "prevention": [
+      "Choose crack-resistant tomato hybrids.",
+      "Water deeply on a regular schedule instead of heavy sporadic watering."
+    ]
+  },
+  "datasets___Tomato_leaf_yellow_virus": {
+    "crop": "Tomato",
+    "disease": "Yellow leaf curl virus",
+    "name": "Tomato — Yellow leaf curl virus",
+    "status": "diseased",
+    "organic": [
+      "No spray cures a virus; pull out and destroy infected plants.",
+      "Control whiteflies using yellow sticky traps and neem oil spray."
+    ],
+    "chemical": [
+      "Whitefly insecticide only on your local agriculture officer's advice."
+    ],
+    "prevention": [
+      "Raise seedlings under insect-proof netting.",
+      "Grow TYLCV-resistant tomato hybrids."
+    ]
   }
 }

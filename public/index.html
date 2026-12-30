@@ -33,6 +33,7 @@
   --shadow-float:0 8px 20px rgba(17,17,19,.10);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 html,body{margin:0;padding:0}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
@@ -209,6 +210,7 @@ body{
 .frosted-badge.ok{background:rgba(20,122,63,.78);border-color:rgba(255,255,255,.4)}
 .diag-body{padding:18px 20px 20px}
 .pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.pics.single img{max-height:280px;aspect-ratio:auto}
 .pic-box{
   margin:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--surface-alt);
 }
@@ -367,6 +369,35 @@ body{
 }
 .footer-brand img{width:38px;height:38px;border-radius:11px;display:block;box-shadow:0 4px 12px rgba(17,17,19,.06)}
 .footer-brand strong{font-size:.95rem;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.lang-switch{
+  display:inline-flex;padding:3px;border-radius:999px;background:var(--surface);
+  border:1px solid var(--line);gap:2px;
+}
+.lang-btn{
+  border:none;background:none;color:var(--muted);font-size:.74rem;font-weight:700;
+  padding:5px 10px;border-radius:999px;cursor:pointer;
+}
+.lang-btn.on{background:var(--pill-black);color:#fff}
+.sensor-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media (max-width:600px){.sensor-grid{grid-template-columns:1fr}}
+.sensor-field label{display:block;font-size:.76rem;font-weight:700;color:var(--muted);margin-bottom:4px}
+.sensor-field input{
+  width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--line);
+  background:var(--surface-alt);color:var(--ink);font:inherit;font-size:.9rem;
+}
+.sensor-out{
+  margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--surface-alt);
+  border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.sensor-out strong{font-size:1.35rem;font-weight:800;letter-spacing:-.02em}
+.sensor-note{margin:10px 0 0;font-size:.82rem;color:var(--muted)}
+@media print{
+  body{background:#fff}
+  .topbar .status-row,.drop-trigger,.controls-row,.samples,.section-kicker,.retry-actions,.cap-card,.section,#histSection,.no-print{display:none!important}
+  .grid{grid-template-columns:1fr}
+  .ios-card{box-shadow:none;border:1px solid #ddd}
+  .fluted::after{display:none}
+}
 footer{
   margin-top:30px;padding:0 8px;text-align:center;color:var(--muted);font-size:.82rem;
 }
@@ -380,10 +411,15 @@ footer{
       <div>
         <p class="kicker">Plant Health</p>
         <h1>Plant Disease Detector</h1>
-        <p class="subtitle">AI-powered leaf disease diagnosis &amp; remedy portal</p>
+        <p class="subtitle" id="appSubtitle">AI-powered leaf disease diagnosis &amp; remedy portal</p>
       </div>
     </div>
     <div class="status-row">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button class="lang-btn on" type="button" data-lang="en">EN</button>
+        <button class="lang-btn" type="button" data-lang="te">TE</button>
+        <button class="lang-btn" type="button" data-lang="hi">HI</button>
+      </div>
       <span class="pill"><span class="dot" id="statusDot"></span><span id="statusText">Checking API...</span></span>
       <span class="pill dark" id="scopePill">87 Classes &bull; Multi-Part</span>
     </div>
@@ -514,7 +550,48 @@ footer{
     <div id="cropDetail" class="crop-detail" hidden></div>
   </section>
 
-  <section class="ios-card section">
+  <section class="ios-card cap-card" aria-label="Soil moisture sensor tool">
+    <button id="soilToggle" class="cap-toggle" type="button" aria-expanded="false" aria-controls="soilPanel">
+      <span class="cap-left">
+        <span class="cap-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+        </span>
+        <span>
+          <span class="cap-title">Soil Moisture Estimator</span>
+          <span class="cap-sub">Optional ESP32 / Arduino capacitive sensor calculator</span>
+        </span>
+      </span>
+      <span class="cap-chev" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+      </span>
+    </button>
+    <div id="soilPanel" class="cap-panel" hidden>
+      <p class="sensor-note">Camera RGB photos cannot measure soil moisture reliably because lighting, soil type, and shadow change darkness as much as water. Connect a capacitive moisture sensor (e.g., v1.2/v2.0 + ESP32) and enter the voltage below:</p>
+      <div class="sensor-grid">
+        <div class="sensor-field">
+          <label for="sDry">Dry air voltage (V)</label>
+          <input id="sDry" type="number" step="0.01" value="2.80">
+        </div>
+        <div class="sensor-field">
+          <label for="sWet">Water voltage (V)</label>
+          <input id="sWet" type="number" step="0.01" value="1.20">
+        </div>
+        <div class="sensor-field" style="grid-column:1/-1">
+          <label for="sRead">Current sensor reading (V)</label>
+          <input id="sRead" type="number" step="0.01" value="2.10">
+        </div>
+      </div>
+      <div class="sensor-out">
+        <div>
+          <strong id="soilPct">44%</strong>
+          <div class="cap-sub" id="soilAdvice">Moderate moisture — check again before watering.</div>
+        </div>
+        <span class="mini-badge healthy" id="soilBadge">Moist</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="histSection" class="ios-card section">
     <div class="hist-head">
       <h2 style="margin:0">Recent scan history</h2>
       <button id="clearHist" class="icon-circle" type="button" title="Clear history" aria-label="Clear scan history" style="width:38px;height:38px">
@@ -529,7 +606,7 @@ footer{
       <img src="/favicon.svg" alt="Plant Disease Detector logo">
       <strong>Plant Disease Detector</strong>
     </div>
-    <div>This is a work by AI which can make mistakes so please consult your local agriculture officer for more accurate results.</div>
+    <div id="footerDisclaimer">This is a work by AI which can make mistakes so please consult your local agriculture officer for more accurate results.</div>
   </footer>
 </div>
 
@@ -548,9 +625,70 @@ const makeCheckIcon=()=>{
   span.innerHTML='<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
   return span;
 };
+const I18N={
+  en:{
+    subtitle:'AI-powered leaf disease diagnosis & remedy portal',
+    heatmap:'Heatmap overlay',
+    readyCrop:'Ready to diagnose',
+    readyTitle:'Diagnosis &<br>Remedies',
+    organic:'Organic',chemical:'Chemical',prevention:'Prevention',
+    addExtra:'Add another photo to verify',
+    addUncertain:'Add another angle of this plant',
+    startNew:'Start new plant',
+    saveReport:'Save / Print Report',
+    caution:'Follow the product label and waiting period before harvest. Confirm chemical use with your local agriculture officer.',
+    footer:'This is a work by AI which can make mistakes so please consult your local agriculture officer for more accurate results.',
+    histTitle:'Recent scan history',
+    emptyHist:'No scans yet in this session.',
+  },
+  te:{
+    subtitle:'AI ఆధారిత మొక్కల వ్యాధి గుర్తింపు & నివారణ పోర్టల్',
+    heatmap:'హీట్‌మ్యాప్ ఓవర్‌లే',
+    readyCrop:'పరీక్షకు సిద్ధం',
+    readyTitle:'వ్యాధి నిర్ధారణ &<br>నివారణలు',
+    organic:'సేంద్రీయ',chemical:'రసాయన',prevention:'నివారణ',
+    addExtra:'మరిన్ని వివరాల కోసం మరో ఫోటో జోడించండి',
+    addUncertain:'ఈ మొక్క మరో కోణం ఫోటో జోడించండి',
+    startNew:'కొత్త మొక్కను స్కాన్ చేయండి',
+    saveReport:'రిపోర్ట్ సేవ్ / ప్రింట్',
+    caution:'పిచికారీ చేసే ముందు లేబుల్ మరియు నిరీక్షణ కాలాన్ని పాటించండి. మీ స్థానిక వ్యవసాయ అధికారిని సంప్రదించండి.',
+    footer:'ఇది AI ద్వారా రూపొందించబడింది, ఇందులో తప్పులు జరిగే అవకాశం ఉంది. ఖచ్చితమైన ఫలితాల కోసం మీ స్థానిక వ్యవసాయ అధికారిని సంప్రదించండి.',
+    histTitle:'ఇటీవలి స్కాన్ చరిత్ర',
+    emptyHist:'ఈ సెషన్‌లో ఇంకా స్కాన్‌లు లేవు.',
+  },
+  hi:{
+    subtitle:'AI आधारित पौध रोग पहचान और उपचार पोर्टल',
+    heatmap:'हीटमैप ओवरले',
+    readyCrop:'जाँच के लिए तैयार',
+    readyTitle:'रोग निदान व<br>उपचार',
+    organic:'जैविक',chemical:'रासायनिक',prevention:'रोकथाम',
+    addExtra:'सत्यापन के लिए एक और फोटो जोड़ें',
+    addUncertain:'इसी पौधे का दूसरा एंगल जोड़ें',
+    startNew:'नया पौधा स्कैन करें',
+    saveReport:'रिपोर्ट सेव / प्रिंट करें',
+    caution:'स्प्रे से पहले उत्पाद लेबल और प्रतीक्षा अवधि का पालन करें। स्थानीय कृषि अधिकारी से पुष्टि करें।',
+    footer:'यह AI द्वारा बनाया गया है जिससे गलतियाँ हो सकती हैं, सटीक जानकारी के लिए कृपया अपने स्थानीय कृषि अधिकारी से सलाह लें।',
+    histTitle:'हाल का स्कैन इतिहास',
+    emptyHist:'इस सत्र में अभी कोई स्कैन नहीं है।',
+  }
+};
+let LANG='en';
+const t=k=>(I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k;
+const applyLang=()=>{
+  $('appSubtitle').textContent=t('subtitle');
+  $('footerDisclaimer').textContent=t('footer');
+  document.querySelector('#histSection h2').textContent=t('histTitle');
+  const toggleText=document.querySelector('.ios-toggle');
+  if(toggleText&&toggleText.lastChild)toggleText.lastChild.textContent=' '+t('heatmap');
+  if(!PLANT_PHOTOS.length)resetDiagHero();
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));
+  renderHistory();
+};
+const formatPart=(d)=>d.part_label||(d.part==='other_or_soil'?'Soil / Background':d.part?(d.part[0].toUpperCase()+d.part.slice(1)):null);
+
 const resetDiagHero=()=>{
-  $('diagCrop').textContent='Ready to diagnose';
-  $('diagTitle').innerHTML='Diagnosis &amp;<br>Remedies';
+  $('diagCrop').textContent=t('readyCrop');
+  $('diagTitle').innerHTML=t('readyTitle');
   $('diagScore').textContent='\u2014';
   $('diagScoreLabel').textContent='confidence score';
   $('diagMeterFill').style.height='28%';
@@ -563,7 +701,7 @@ function renderHistory(){
   const items=readHist();
   if(!items.length){
     const li=el('li','',ul);
-    el('span','No scans yet in this session.',li).style.color='var(--muted)';
+    el('span',t('emptyHist'),li).style.color='var(--muted)';
     return;
   }
   items.forEach(item=>{
@@ -620,17 +758,29 @@ function renderCropDetail(crop){
   box.hidden=false;
 }
 
+function canonicalDiseaseKey(crop,disease){
+  let s=disease.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const c=crop.toLowerCase().replace(/\(.*?\)/g,'').trim();
+  if(c&&s.startsWith(c+' '))s=s.slice(c.length+1).trim();
+  s=s.replace(/\bleaf\b/g,'').replace(/\s+/g,' ').trim();
+  return s;
+}
+
 async function loadCropBrowser(){
   try{
     const r=await fetch('/classes');
     if(!r.ok)return;
     const d=await r.json();
     const map={};
+    const seen={};
     (d.classes||[]).forEach(item=>{
       if(!item.label||item.label.startsWith('Background___'))return;
-      if(!map[item.crop])map[item.crop]=[];
-      const exists=map[item.crop].some(x=>x.disease.toLowerCase()===item.disease.toLowerCase());
-      if(!exists)map[item.crop].push(item);
+      if(!map[item.crop]){map[item.crop]=[];seen[item.crop]=new Set();}
+      const key=canonicalDiseaseKey(item.crop,item.disease);
+      if(!seen[item.crop].has(key)){
+        seen[item.crop].add(key);
+        map[item.crop].push(item);
+      }
     });
     CROP_MAP=map;
     const chips=$('cropChips');chips.replaceChildren();
@@ -664,10 +814,40 @@ async function loadHealth(){
 let PLANT_PHOTOS=[];
 let ADD_MODE=false;
 
+function savePendingSession(){
+  try{
+    const data=PLANT_PHOTOS.slice(0,4).map(p=>({name:p.name,size:p.size,dataUrl:p.dataUrl})).filter(x=>x.dataUrl);
+    sessionStorage.setItem('pdd_pending',JSON.stringify(data));
+  }catch{}
+}
+
+function blobToDataUrl(blob){
+  return new Promise(res=>{
+    const fr=new FileReader();
+    fr.onload=()=>res(fr.result);
+    fr.onerror=()=>res('');
+    fr.readAsDataURL(blob);
+  });
+}
+
+async function restorePendingSession(){
+  try{
+    const raw=JSON.parse(sessionStorage.getItem('pdd_pending')||'[]');
+    if(!raw.length)return;
+    for(const item of raw){
+      const resp=await fetch(item.dataUrl);
+      const blob=await resp.blob();
+      PLANT_PHOTOS.push({blob,name:item.name,size:item.size||blob.size,url:URL.createObjectURL(blob),dataUrl:item.dataUrl});
+    }
+    if(PLANT_PHOTOS.length)renderPhotoTray();
+  }catch{}
+}
+
 function clearPlantPhotos(){
   PLANT_PHOTOS.forEach(p=>{try{URL.revokeObjectURL(p.url)}catch{}});
   PLANT_PHOTOS=[];
   ADD_MODE=false;
+  try{sessionStorage.removeItem('pdd_pending')}catch{}
   $('photoTray').hidden=true;
   $('photoTray').replaceChildren();
 }
@@ -696,14 +876,19 @@ function renderPhotoTray(){
 }
 
 function appendExtraPhotoControls(parent,isUncertain){
-  const actions=el('div','',parent,'retry-actions');
+  const actions=el('div','',parent,'retry-actions no-print');
   if(PLANT_PHOTOS.length<4){
-    const addBtn=el('button',isUncertain?'Add another angle of this plant':'Add another photo to verify',actions,'tab on');
+    const addBtn=el('button',isUncertain?t('addUncertain'):t('addExtra'),actions,'tab on');
     addBtn.type='button';
     addBtn.onclick=()=>{ADD_MODE=true;$('extraFile').click();};
   }
+  if(!isUncertain){
+    const pr=el('button',t('saveReport'),actions,'tab');
+    pr.type='button';
+    pr.onclick=()=>window.print();
+  }
   if(PLANT_PHOTOS.length>0){
-    const rst=el('button','Start new plant',actions,'tab');
+    const rst=el('button',t('startNew'),actions,'tab');
     rst.type='button';
     rst.onclick=()=>{
       clearPlantPhotos();
@@ -719,6 +904,7 @@ function appendExtraPhotoControls(parent,isUncertain){
 async function runComparison(){
   const pics=$('pics'),out=$('out');
   renderPhotoTray();
+  pics.classList.add('single');
   pics.hidden=false;pics.replaceChildren();out.replaceChildren();
   const latest=PLANT_PHOTOS[PLANT_PHOTOS.length-1];
   const fig1=el('figure','',pics,'pic-box');
@@ -769,7 +955,8 @@ async function runComparison(){
       $('diagScoreLabel').textContent='add another angle to compare';
       $('diagMeterFill').style.height='14%';
       const b=$('diagBadges');b.replaceChildren();
-      if(d.part){el('span',d.part[0].toUpperCase()+d.part.slice(1),b,'frosted-badge')}
+      const pl=formatPart(d);
+      if(pl){el('span',pl,b,'frosted-badge')}
       if(useMulti){el('span',`${PLANT_PHOTOS.length} remembered`,b,'frosted-badge')}
       renderPerImage();
       el('p',d.reason||d.detail||'Prediction failed.',out,'callout');
@@ -781,6 +968,7 @@ async function runComparison(){
     }
 
     if(d.heatmap){
+      pics.classList.remove('single');
       const fig2=el('figure','',pics,'pic-box');
       const hm=el('img','',fig2);hm.alt='Occlusion sensitivity heatmap';hm.src=d.heatmap;
       el('figcaption','Red: regions driving prediction',fig2);
@@ -795,9 +983,10 @@ async function runComparison(){
     if(useMulti){
       el('span',`${d.num_images} photos (${d.agreement})`,badges,'frosted-badge');
     }
-    if(d.part){
+    const pl=formatPart(d);
+    if(pl){
       const pPct=d.part_confidence!=null?` ${(d.part_confidence*100).toFixed(0)}%`:'';
-      el('span',`${d.part[0].toUpperCase()+d.part.slice(1)}${pPct}`,badges,'frosted-badge');
+      el('span',`${pl}${pPct}`,badges,'frosted-badge');
     }
     el('span',d.status==='healthy'?'Healthy':'Diseased',badges,'frosted-badge '+(d.status==='healthy'?'ok':'bad'));
 
@@ -815,20 +1004,20 @@ async function runComparison(){
     const tabs=el('div','',out,'tabs');
     const list=el('ul','',out,'ios-list');
     ['organic','chemical','prevention'].forEach(k=>{
-      const b=el('button',k[0].toUpperCase()+k.slice(1),tabs,'tab');
+      const b=el('button',t(k),tabs,'tab');
       b.type='button';
       b.onclick=()=>{
         [...tabs.children].forEach(x=>x.classList.toggle('on',x===b));
         list.replaceChildren();
-        (d.remedy[k]||[]).forEach(t=>{
+        (d.remedy[k]||[]).forEach(item=>{
           const li=el('li','',list);
           li.append(makeCheckIcon());
-          el('span',t,li);
+          el('span',item,li);
         });
       };
     });
     tabs.firstChild.click();
-    el('div','Follow the product label and waiting period before harvest. Confirm chemical use with your local agriculture officer.',out,'callout');
+    el('div',t('caution'),out,'callout');
     appendExtraPhotoControls(out,false);
     const entry={name:`${d.remedy.name}${useMulti?' ('+PLANT_PHOTOS.length+' photos)':''}`,pct:`${pct}%`,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
     try{localStorage.setItem('pdd_hist',JSON.stringify([entry,...readHist()].slice(0,8)))}catch{}
@@ -846,14 +1035,28 @@ async function scan(file,append=false){
   if(!append)clearPlantPhotos();
   if(PLANT_PHOTOS.length>=4)PLANT_PHOTOS.shift();
   const shrunk=await shrink(file);
+  const dataUrl=await blobToDataUrl(shrunk);
   PLANT_PHOTOS.push({
     blob:shrunk,
     name:shrunk===file?file.name:'plant_photo.jpg',
     size:file.size,
     url:URL.createObjectURL(file),
+    dataUrl,
   });
+  savePendingSession();
   ADD_MODE=false;
   await runComparison();
+}
+
+function updateSoilCalc(){
+  const dry=parseFloat($('sDry').value),wet=parseFloat($('sWet').value),cur=parseFloat($('sRead').value);
+  if(!isFinite(dry)||!isFinite(wet)||!isFinite(cur)||dry===wet)return;
+  const pct=Math.max(0,Math.min(100,Math.round((dry-cur)/(dry-wet)*100)));
+  $('soilPct').textContent=`${pct}%`;
+  const badge=$('soilBadge'),adv=$('soilAdvice');
+  if(pct<30){badge.textContent='Dry';badge.className='mini-badge diseased';adv.textContent='Soil is dry — consider watering at the base.';}
+  else if(pct>75){badge.textContent='Wet';badge.className='mini-badge diseased';adv.textContent='Soil is very wet — avoid watering to prevent root rot.';}
+  else{badge.textContent='Optimal';badge.className='mini-badge healthy';adv.textContent='Balanced moisture — monitor daily.';}
 }
 
 $('file').onchange=e=>{scan(e.target.files[0],ADD_MODE);e.target.value=''};
@@ -865,6 +1068,16 @@ $('capToggle').onclick=()=>{
   panel.hidden=!open;
   btn.setAttribute('aria-expanded',String(open));
 };
+$('soilToggle').onclick=()=>{
+  const btn=$('soilToggle'),panel=$('soilPanel');
+  const open=panel.hidden;
+  panel.hidden=!open;
+  btn.setAttribute('aria-expanded',String(open));
+};
+['sDry','sWet','sRead'].forEach(id=>$(id).addEventListener('input',updateSoilCalc));
+document.querySelectorAll('.lang-btn').forEach(btn=>{
+  btn.onclick=()=>{LANG=btn.dataset.lang;applyLang();};
+});
 const drop=$('drop');
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')};
 drop.ondragleave=()=>drop.classList.remove('drag');
@@ -877,7 +1090,7 @@ document.querySelectorAll('.sample-btn').forEach(btn=>{
     scan(new File([blob],src.split('/').pop(),{type:blob.type||'image/jpeg'}),false);
   };
 });
-renderHistory();loadHealth();
+updateSoilCalc();renderHistory();loadHealth();restorePendingSession();
 </script>
 </body>
 </html>
