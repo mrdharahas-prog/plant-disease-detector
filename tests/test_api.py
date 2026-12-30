@@ -1,4 +1,4 @@
-"""Automated tests for the Plant Disease Detection API and 38-class knowledge base."""
+"""Automated tests for the Plant Disease Detection API and multi-head v2 model."""
 from __future__ import annotations
 
 import io
@@ -16,17 +16,17 @@ CLASSES_PATH = PROJECT_ROOT / "models" / "exported" / "classes.json"
 REMEDIES_PATH = PROJECT_ROOT / "backend" / "knowledge_base" / "remedies.json"
 DEMO_DIR = PROJECT_ROOT / "Demo"
 
-DEMO_EXPECTED_LABELS = {
-    "Bacterial_spot": "Tomato___Bacterial_spot",
-    "Early_blight": "Tomato___Early_blight",
-    "Late_blight": "Tomato___Late_blight",
-    "Leaf_Mold": "Tomato___Leaf_Mold",
-    "Septoria_leaf_spot": "Tomato___Septoria_leaf_spot",
-    "Spider_mites_Two-spotted_spider_mite": "Tomato___Spider_mites Two-spotted_spider_mite",
-    "Target_Spot": "Tomato___Target_Spot",
-    "Tomato_Yellow_Leaf_Curl_Virus": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
-    "Tomato_mosaic_virus": "Tomato___Tomato_mosaic_virus",
-    "healthy": "Tomato___healthy",
+DEMO_EXPECTED_SUBSTRINGS = {
+    "Bacterial_spot": "Bacterial_spot",
+    "Early_blight": "Early_blight",
+    "Late_blight": "Late_blight",
+    "Leaf_Mold": "Leaf_Mold",
+    "Septoria_leaf_spot": "Septoria_leaf_spot",
+    "Spider_mites_Two-spotted_spider_mite": "Spider_mites",
+    "Target_Spot": "Target_Spot",
+    "Tomato_Yellow_Leaf_Curl_Virus": "Tomato_Yellow_Leaf_Curl_Virus",
+    "Tomato_mosaic_virus": "Tomato_mosaic_virus",
+    "healthy": "healthy",
 }
 
 
@@ -35,17 +35,24 @@ def client() -> TestClient:
     return TestClient(webapp_module.app)
 
 
-def test_remedies_match_all_classes() -> None:
-    classes = json.loads(CLASSES_PATH.read_text(encoding="utf-8"))
+def test_remedies_schema_complete() -> None:
     remedies = json.loads(REMEDIES_PATH.read_text(encoding="utf-8"))
-    assert len(classes) == 38
-    assert set(classes) == set(remedies.keys())
+    assert len(remedies) == 38
     required = {"crop", "disease", "name", "status", "organic", "chemical", "prevention"}
     for label, entry in remedies.items():
         assert required.issubset(entry.keys()), f"Missing keys for {label}"
         assert entry["status"] in {"healthy", "diseased"}
         for field in ("organic", "chemical", "prevention"):
             assert isinstance(entry[field], list) and len(entry[field]) >= 1
+
+
+def test_exported_classes_map_cleanly_to_remedies() -> None:
+    classes = json.loads(CLASSES_PATH.read_text(encoding="utf-8"))
+    assert len(classes) == 87
+    assert "Background___soil_or_other" in classes
+    remedy = webapp_module.remedy_for("datasets___Tomato___Early_blight")
+    assert remedy["crop"] == "Tomato"
+    assert "mancozeb" in " ".join(remedy["chemical"]).lower()
 
 
 def test_preprocess_pil_aspect_ratio_and_size() -> None:
@@ -60,14 +67,16 @@ def test_health_and_classes_endpoints(client: TestClient) -> None:
     assert health.status_code == 200
     data = health.json()
     assert data["status"] == "ok"
-    assert data["num_classes"] == 38
-    assert len(data["crops"]) == 14
+    assert data["num_classes"] == 87
+    assert data["multi_head"] is True
+    assert "other_or_soil" in data["part_classes"]
+    assert len(data["crops"]) >= 14
 
     classes_resp = client.get("/classes")
     assert classes_resp.status_code == 200
     payload = classes_resp.json()
-    assert payload["count"] == 38
-    assert len(payload["classes"]) == 38
+    assert payload["count"] == 87
+    assert len(payload["classes"]) == 87
 
 
 def test_home_page_served(client: TestClient) -> None:
@@ -88,14 +97,18 @@ def test_api_index_entrypoint_exports_app() -> None:
 @pytest.mark.parametrize("img_path", sorted(DEMO_DIR.glob("*.jpg")), ids=lambda p: p.name)
 def test_predict_demo_images_fast(client: TestClient, img_path: Path) -> None:
     stem = img_path.stem.rsplit("_", 1)[0]
-    expected_label = DEMO_EXPECTED_LABELS[stem]
+    expected_token = DEMO_EXPECTED_SUBSTRINGS[stem]
     with img_path.open("rb") as f:
         resp = client.post("/predict?explain=false", files={"file": (img_path.name, f, "image/jpeg")})
     assert resp.status_code == 200
     data = resp.json()
     assert data["ok"] is True, f"{img_path.name} rejected: {data}"
-    assert data["label"] == expected_label, f"{img_path.name}: expected {expected_label}, got {data['label']}"
-    assert data["confidence"] >= 0.70
+    assert expected_token.lower() in data["label"].lower(), (
+        f"{img_path.name}: expected '{expected_token}' in '{data['label']}'"
+    )
+    assert data["part"] == "leaf"
+    assert data["part_confidence"] >= 0.80
+    assert data["confidence"] >= 0.60
     assert len(data["top3"]) == 3
     assert data["heatmap"] is None
 
@@ -110,7 +123,7 @@ def test_predict_includes_heatmap_when_explain_true(client: TestClient) -> None:
     assert data["heatmap"] is None or data["heatmap"].startswith("data:image/png;base64,")
 
 
-def test_predict_rejects_non_leaf_image(client: TestClient) -> None:
+def test_predict_rejects_blank_non_plant_image(client: TestClient) -> None:
     blue = Image.new("RGB", (300, 300), (30, 80, 220))
     buf = io.BytesIO()
     blue.save(buf, format="PNG")

@@ -16,6 +16,7 @@ htmlcov/
 .env
 .env.*
 !.env.example
+kaggle.json
 
 # ===================== Data =======================
 # Datasets are large and licensed separately -- never commit them.
@@ -33,6 +34,8 @@ models/checkpoints/*
 models/exported/*
 !models/exported/.gitkeep
 !models/exported/classes.json
+!models/exported/part_classes.json
+!models/exported/model_meta.json
 !models/exported/model.onnx
 *.pt
 *.pth

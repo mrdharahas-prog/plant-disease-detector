@@ -126,6 +126,7 @@ h1{margin:0;font-size:1.55rem;letter-spacing:-.02em}
 .badge{padding:4px 12px;border-radius:999px;font-size:.78rem;font-weight:700}
 .badge.healthy{background:var(--ok-bg);color:var(--ok)}
 .badge.diseased{background:var(--bad-bg);color:var(--bad)}
+.badge.part{background:var(--accent-soft);color:var(--accent);border:1px solid var(--border);margin-right:6px}
 .meter-row{display:flex;align-items:center;gap:10px;margin:8px 0 14px}
 .bar{flex:1;height:10px;background:var(--card-alt);border:1px solid var(--border);border-radius:999px;overflow:hidden}
 .bar>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-bright));border-radius:999px;transition:width .35s ease}
@@ -195,8 +196,8 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:.8rem}
     </div>
     <div class="pills">
       <span class="pill live"><span class="dot" id="statusDot"></span><span id="statusText">Checking API...</span></span>
-      <span class="pill">MobileNetV2 ONNX</span>
-      <span class="pill" id="scopePill">38 Classes &bull; 14 Crops</span>
+      <span class="pill" id="archPill">EfficientNet-B0 Multi-Head</span>
+      <span class="pill" id="scopePill">87 Classes &bull; Multi-Part</span>
     </div>
   </header>
 
@@ -249,10 +250,10 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:.8rem}
   </main>
 
   <section class="stats" aria-label="Model evaluation summary">
-    <div class="stat"><div class="v">99.62%</div><div class="k">Test Accuracy (8,143 imgs)</div></div>
-    <div class="stat"><div class="v">0.9950</div><div class="k">Macro F1 Score</div></div>
-    <div class="stat"><div class="v">54,284</div><div class="k">PlantVillage Images</div></div>
-    <div class="stat"><div class="v">38 / 14</div><div class="k">Classes / Crops</div></div>
+    <div class="stat"><div class="v">95.93%</div><div class="k">Multi-Part Test Accuracy</div></div>
+    <div class="stat"><div class="v">99.53%</div><div class="k">Plant-Part &amp; Soil Gate</div></div>
+    <div class="stat"><div class="v">0.9008</div><div class="k">Macro F1 (87 classes)</div></div>
+    <div class="stat"><div class="v">3,635</div><div class="k">Held-Out Test Images</div></div>
   </section>
 
   <section class="card section" aria-labelledby="how-heading">
@@ -260,9 +261,9 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:.8rem}
     <ol class="flow">
       <li><b>Step 1</b>Client resize (max 1024 px JPEG)</li>
       <li><b>Step 2</b>Short-side 256, center-crop 224&times;224</li>
-      <li><b>Step 3</b>HSV leaf color pre-filter (&ge; 0.15)</li>
-      <li><b>Step 4</b>MobileNetV2 ONNX on CPU (38 classes)</li>
-      <li class="gate"><b>Step 5 &bull; Gate</b>Accept confidence &ge; 0.70, else ask retake</li>
+      <li><b>Step 3</b>EfficientNet-B0 shared backbone (ONNX)</li>
+      <li class="gate"><b>Step 4 &bull; Gate</b>Learned part head rejects soil/bg</li>
+      <li class="gate"><b>Step 5 &bull; Gate</b>Accept confidence &ge; 0.60, else retake</li>
       <li><b>Step 6</b>Batched 7&times;7 occlusion heatmap</li>
       <li><b>Step 7</b>Remedy lookup (organic, chemical, prevention)</li>
     </ol>
@@ -326,7 +327,8 @@ async function loadHealth(){
     $('statusDot').classList.remove('off');
     $('statusText').textContent='API Online';
     if(d.crops&&d.crops.length){
-      $('scopePill').textContent=`${d.num_classes} Classes • ${d.crops.length} Crops`;
+      $('scopePill').textContent=d.multi_head?`${d.num_classes} Classes • Leaf/Stem/Fruit/Soil`:`${d.num_classes} Classes • ${d.crops.length} Crops`;
+      $('archPill').textContent=d.multi_head?'EfficientNet-B0 Multi-Head':'MobileNetV2 ONNX';
       const chips=$('cropChips');chips.replaceChildren();
       d.crops.forEach(c=>el('span',c,chips,'chip'));
     }
@@ -343,9 +345,9 @@ async function scan(file){
   const orig=el('img','',fig1);orig.alt='Uploaded leaf';orig.src=URL.createObjectURL(file);
   el('figcaption','Input leaf image',fig1);
   $('fileInfo').textContent=`${file.name} (${(file.size/1024).toFixed(0)} KB)`;
-  const loading=el('div','',out);
-  el('span','',loading,'spinner');
-  loading.append('Analyzing leaf with MobileNetV2 ONNX...');
+    const loading=el('div','',out);
+    el('span','',loading,'spinner');
+    loading.append('Analyzing plant part & disease...');
   const img=await shrink(file);
   const body=new FormData();
   body.append('file',img,img===file?file.name:'leaf.jpg');
@@ -369,7 +371,12 @@ async function scan(file){
     el('div',d.crop,out,'res-crop');
     const head=el('div','',out,'res-head');
     el('h3',d.disease,head,'res-title');
-    el('span',d.status==='healthy'?'Healthy':'Diseased',head,'badge '+(d.status==='healthy'?'healthy':'diseased'));
+    const badgeWrap=el('div','',head);
+    if(d.part){
+      const pPct=d.part_confidence!=null?` ${(d.part_confidence*100).toFixed(0)}%`:'';
+      el('span',`${d.part[0].toUpperCase()+d.part.slice(1)}${pPct}`,badgeWrap,'badge part');
+    }
+    el('span',d.status==='healthy'?'Healthy':'Diseased',badgeWrap,'badge '+(d.status==='healthy'?'healthy':'diseased'));
     const meter=el('div','',out,'meter-row');
     const bar=el('div','',meter,'bar');
     el('div','',bar).style.width=(d.confidence*100).toFixed(1)+'%';

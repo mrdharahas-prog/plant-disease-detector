@@ -1,0 +1,11 @@
+{
+  "arch": "efficientnet_b0",
+  "multi_head": true,
+  "num_classes": 87,
+  "num_parts": 5,
+  "image_size": 224,
+  "output_names": [
+    "logits",
+    "part_logits"
+  ]
+}

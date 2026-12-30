@@ -36,7 +36,7 @@ PUBLIC_DIR = PROJECT_ROOT / "public"
 IMAGE_SIZE = 224
 RESIZE_SHORT_SIDE = round(IMAGE_SIZE * 256 / 224)  # matches src/ml/data/dataset.py (256 -> crop 224)
 MAX_UPLOAD_BYTES = 10_000_000
-MIN_CONF = float(os.getenv("MIN_CONF", "0.70"))
+MIN_CONF = float(os.getenv("MIN_CONF", "0.60"))
 MIN_LEAF = float(os.getenv("MIN_LEAF", "0.15"))
 REJECT_PART_CONF = float(os.getenv("REJECT_PART_CONF", "0.60"))
 
@@ -55,14 +55,34 @@ def load_classes(path: Path) -> list[str]:
     return sorted(data, key=data.get)
 
 
+def _strip_source_prefix(label: str) -> str:
+    return label.removeprefix("datasets___")
+
+
 def fallback_remedy(label: str, part: str | None = None) -> dict:
-    """Build a safe fallback entry when a newly trained Kaggle class lacks a custom remedy entry."""
-    if "___" in label:
-        crop_raw, disease_raw = label.split("___", 1)
+    """Build a clean remedy entry when a Kaggle class has no custom entry in remedies.json."""
+    clean = _strip_source_prefix(label)
+    if "___" in clean:
+        crop_raw, disease_raw = clean.split("___", 1)
     else:
-        crop_raw, disease_raw = (part or "Plant").title(), label
+        crop_raw = f"{(part or 'Plant').title()}"
+        disease_raw = clean
     crop = crop_raw.replace("_", " ").strip()
     disease = disease_raw.replace("_", " ").strip()
+    if disease.lower() == "blossom":
+        crop, disease = "Tomato (fruit)", "Blossom-end rot"
+    elif disease.lower() == "roughbark":
+        crop, disease = "Cinnamon (stem)", "Rough bark disease"
+    elif disease.lower() == "stripecanker":
+        crop, disease = "Cinnamon (stem)", "Stripe canker"
+    elif disease.lower() == "buck":
+        crop, disease = "Tomato (fruit)", "Buckeye rot"
+    elif disease.lower() == "catfaced":
+        crop, disease = "Tomato (fruit)", "Catfacing disorder"
+    elif disease.lower() == "crack":
+        crop, disease = "Tomato (fruit)", "Fruit cracking"
+    elif disease.lower() == "anthracnose":
+        crop, disease = "Tomato (fruit)", "Anthracnose"
     is_healthy = "healthy" in disease.lower()
     return {
         "crop": crop,
@@ -194,11 +214,17 @@ def occlusion_map(img: Image.Image, target_idx: int, base_prob: float) -> str | 
 
 
 def remedy_for(label: str, part: str | None = None) -> dict:
-    return REMEDIES.get(label) or fallback_remedy(label, part=part)
+    clean = _strip_source_prefix(label)
+    if label in REMEDIES:
+        return REMEDIES[label]
+    if clean in REMEDIES:
+        return REMEDIES[clean]
+    return fallback_remedy(label, part=part)
 
 
 def supported_crops() -> list[str]:
-    return sorted({remedy_for(label)["crop"] for label in CLASS_NAMES})
+    crops = {remedy_for(label)["crop"] for label in CLASS_NAMES if not label.startswith("Background___")}
+    return sorted(crops)
 
 
 app = FastAPI(title="Plant Disease Detector", version="2.1.0")
