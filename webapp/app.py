@@ -302,69 +302,59 @@ def list_classes() -> dict:
 
 
 UPLOAD_FILE = File(...)
+UPLOAD_FILES = File(...)
 EXPLAIN_QUERY = Query(True, description="Include base64 occlusion sensitivity heatmap.")
 
 
-@app.post("/predict")
-def predict(
-    file: UploadFile = UPLOAD_FILE,
-    explain: bool = EXPLAIN_QUERY,
+def _build_prediction_response(
+    probs_row: np.ndarray,
+    part_probs_row: np.ndarray | None,
+    primary_img: Image.Image,
+    explain: bool,
+    extra: dict | None = None,
 ) -> dict:
-    data = file.file.read(MAX_UPLOAD_BYTES + 1)
-    if len(data) > MAX_UPLOAD_BYTES:
-        raise HTTPException(413, "Image is larger than 10 MB.")
-    try:
-        raw_img = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
-    except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
-        raise HTTPException(400, "That file is not a readable image.")
-
-    img = preprocess_pil(raw_img)
-
-    # Single-head leaf-only model keeps the fast HSV pre-filter; multi-head uses the learned part head.
-    if not MULTI_HEAD and leaf_fraction(img) < MIN_LEAF:
-        return {
-            "ok": False,
-            "reason": "This does not look like a leaf. Take a close photo of one plant leaf filling the frame.",
-        }
-
-    probs, part_probs = run_model_batch([np.asarray(img)])
-    probs_row = probs[0]
     if len(probs_row) != len(CLASS_NAMES):
         raise HTTPException(500, "classes.json does not match the model output size.")
 
     detected_part: str | None = None
     part_conf: float | None = None
-    if part_probs is not None and PART_NAMES:
-        p_idx = int(part_probs[0].argmax())
+    if part_probs_row is not None and PART_NAMES:
+        p_idx = int(part_probs_row.argmax())
         detected_part = PART_NAMES[p_idx] if p_idx < len(PART_NAMES) else None
-        part_conf = float(part_probs[0, p_idx])
+        part_conf = float(part_probs_row[p_idx])
         if detected_part == "other_or_soil" and part_conf >= REJECT_PART_CONF:
-            return {
+            resp = {
                 "ok": False,
                 "part": detected_part,
                 "part_confidence": part_conf,
                 "reason": "This looks like soil or background rather than an infected plant leaf, stem, root, or fruit.",
             }
+            if extra:
+                resp.update(extra)
+            return resp
 
     idx = int(probs_row.argmax())
     label = CLASS_NAMES[idx]
     confidence = float(probs_row[idx])
     if confidence < BORDERLINE_CONF:
-        return {
+        resp = {
             "ok": False,
             "reason": (
                 "This does not appear to be a supported plant leaf, stem, or fruit. "
-                "Please upload a clear photo of an affected plant part."
+                "Please upload another clearer photo of the same plant."
             ),
         }
+        if extra:
+            resp.update(extra)
+        return resp
     if confidence < MIN_CONF:
-        return {
+        resp = {
             "ok": False,
             "part": detected_part,
             "part_confidence": part_conf,
             "reason": (
                 f"Low confidence ({confidence * 100:.1f}%). "
-                "Retake the photo in daylight focusing on the affected plant part."
+                "Add another angle of this same plant in daylight so the system can compare both photos."
             ),
             "top3": [
                 {
@@ -376,13 +366,16 @@ def predict(
                 for i in probs_row.argsort()[::-1][:3]
             ],
         }
+        if extra:
+            resp.update(extra)
+        return resp
 
     remedy = remedy_for(label, part=detected_part)
     top = [int(i) for i in probs_row.argsort()[::-1][:3]]
-    heatmap = occlusion_map(img, idx, confidence) if explain else None
+    heatmap = occlusion_map(primary_img, idx, confidence) if explain else None
     logger.info("Predicted %s (%.1f%%) part=%s explain=%s", label, confidence * 100, detected_part, explain)
 
-    return {
+    resp = {
         "ok": True,
         "label": label,
         "crop": remedy["crop"],
@@ -403,6 +396,117 @@ def predict(
         ],
         "heatmap": heatmap,
     }
+    if extra:
+        resp.update(extra)
+    return resp
+
+
+def _decode_upload(upload: UploadFile) -> Image.Image:
+    data = upload.file.read(MAX_UPLOAD_BYTES + 1)
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(413, "Image is larger than 10 MB.")
+    try:
+        raw_img = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
+        raise HTTPException(400, "That file is not a readable image.")
+    return preprocess_pil(raw_img)
+
+
+@app.post("/predict")
+def predict(
+    file: UploadFile = UPLOAD_FILE,
+    explain: bool = EXPLAIN_QUERY,
+) -> dict:
+    img = _decode_upload(file)
+
+    # Single-head leaf-only model keeps the fast HSV pre-filter; multi-head uses the learned part head.
+    if not MULTI_HEAD and leaf_fraction(img) < MIN_LEAF:
+        return {
+            "ok": False,
+            "reason": "This does not look like a leaf. Take a close photo of one plant leaf filling the frame.",
+        }
+
+    probs, part_probs = run_model_batch([np.asarray(img)])
+    return _build_prediction_response(
+        probs[0],
+        part_probs[0] if part_probs is not None else None,
+        img,
+        explain=explain,
+        extra={"num_images": 1},
+    )
+
+
+@app.post("/predict-multi")
+def predict_multi(
+    files: list[UploadFile] = UPLOAD_FILES,
+    explain: bool = EXPLAIN_QUERY,
+) -> dict:
+    """Compare 1-4 photos of the same plant via batched probability averaging."""
+    if not files:
+        raise HTTPException(400, "Upload at least one image.")
+    if len(files) > 4:
+        raise HTTPException(400, "Upload at most 4 photos of the same plant at once.")
+
+    imgs = [_decode_upload(f) for f in files]
+    arrays = [np.asarray(im) for im in imgs]
+    if DYNAMIC_BATCH or len(arrays) == 1:
+        probs_batch, part_batch = run_model_batch(arrays)
+    else:
+        single_out = [run_model_batch([arr]) for arr in arrays]
+        probs_batch = np.concatenate([o[0] for o in single_out], axis=0)
+        part_batch = (
+            np.concatenate([o[1] for o in single_out], axis=0)
+            if single_out[0][1] is not None
+            else None
+        )
+
+    per_image = []
+    valid_indices = []
+    for i, probs_row in enumerate(probs_batch):
+        top_idx = int(probs_row.argmax())
+        top_label = CLASS_NAMES[top_idx]
+        p_name = None
+        p_conf = None
+        is_soil = False
+        if part_batch is not None and PART_NAMES:
+            pi = int(part_batch[i].argmax())
+            p_name = PART_NAMES[pi] if pi < len(PART_NAMES) else None
+            p_conf = float(part_batch[i, pi])
+            is_soil = p_name == "other_or_soil" and p_conf >= REJECT_PART_CONF
+        if not is_soil:
+            valid_indices.append(i)
+        rem = remedy_for(top_label, part=p_name)
+        per_image.append({
+            "index": i + 1,
+            "filename": files[i].filename or f"photo_{i + 1}.jpg",
+            "label": top_label,
+            "name": rem["name"],
+            "confidence": float(probs_row[top_idx]),
+            "part": p_name,
+            "part_confidence": p_conf,
+            "is_soil": is_soil,
+        })
+
+    # Average across non-soil photos if any exist; otherwise average all
+    use_idx = valid_indices if valid_indices else list(range(len(imgs)))
+    avg_probs = probs_batch[use_idx].mean(axis=0)
+    avg_part = part_batch[use_idx].mean(axis=0) if part_batch is not None else None
+    best_local = max(use_idx, key=lambda idx: float(probs_batch[idx].max()))
+    top_class = int(avg_probs.argmax())
+    agree_count = sum(1 for i in use_idx if int(probs_batch[i].argmax()) == top_class)
+
+    return _build_prediction_response(
+        avg_probs,
+        avg_part,
+        imgs[best_local],
+        explain=explain,
+        extra={
+            "num_images": len(imgs),
+            "images_used": len(use_idx),
+            "agreement": f"{agree_count}/{len(use_idx)}",
+            "per_image": per_image,
+        },
+    )
 
 
 if __name__ == "__main__":

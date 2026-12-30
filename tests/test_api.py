@@ -147,3 +147,28 @@ def test_predict_rejects_oversized_file(client: TestClient) -> None:
     big = b"\x00" * (10_000_001)
     resp = client.post("/predict", files={"file": ("big.jpg", big, "image/jpeg")})
     assert resp.status_code == 413
+
+
+def test_predict_multi_combines_two_images(client: TestClient) -> None:
+    p1 = DEMO_DIR / "Early_blight_1.jpg"
+    p2 = DEMO_DIR / "Early_blight_2.jpg"
+    with p1.open("rb") as f1, p2.open("rb") as f2:
+        resp = client.post(
+            "/predict-multi?explain=false",
+            files=[
+                ("files", (p1.name, f1, "image/jpeg")),
+                ("files", (p2.name, f2, "image/jpeg")),
+            ],
+        )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["ok"] is True
+    assert data["num_images"] == 2
+    assert data["images_used"] == 2
+    assert len(data["per_image"]) == 2
+    assert "early_blight" in data["label"].lower()
+    assert data["agreement"] == "2/2"
+
+
+def test_favicon_exists() -> None:
+    assert (PROJECT_ROOT / "public" / "favicon.svg").is_file()

@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f2f3f5">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
 <title>Plant Disease Detector — AI Leaf Diagnosis Portal</title>
 <style>
 :root{
@@ -254,6 +257,28 @@ body{
   border:1px solid #f4dc9b;background:var(--warn-bg);color:var(--warn-ink);
 }
 .closest{font-size:.82rem;color:var(--muted);margin:10px 0 0}
+.retry-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.photo-tray{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;
+  padding:10px 12px;border:1px solid var(--line);border-radius:18px;background:var(--surface-alt);
+}
+.tray-label{font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-right:4px}
+.tray-item{
+  position:relative;width:46px;height:46px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff;flex:none;
+}
+.tray-item img{width:100%;height:100%;object-fit:cover;display:block}
+.tray-rm{
+  position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;
+  border:none;background:rgba(17,17,19,.78);color:#fff;font-size:11px;line-height:1;
+  cursor:pointer;display:grid;place-items:center;padding:0;
+}
+.compare-box{
+  margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:var(--surface-alt);
+}
+.compare-box .kicker{margin-bottom:6px}
+.compare-list{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:.81rem}
+.compare-list li{display:flex;justify-content:space-between;gap:10px;color:var(--ink)}
+.compare-list li span:last-child{color:var(--muted);font-weight:600;white-space:nowrap}
 
 /* ---- Collapsible Model Capability Block ---- */
 .cap-card{margin-top:20px;padding:0;overflow:hidden}
@@ -427,6 +452,8 @@ footer{
       </div>
 
       <div class="diag-body">
+        <input id="extraFile" type="file" accept="image/*" capture="environment" hidden>
+        <div id="photoTray" class="photo-tray" hidden></div>
         <div id="pics" class="pics" hidden></div>
         <div id="out">
           <div class="empty-state">
@@ -618,42 +645,125 @@ async function loadHealth(){
   }
 }
 
-async function scan(file){
-  if(!file)return;
+let PLANT_PHOTOS=[];
+let ADD_MODE=false;
+
+function clearPlantPhotos(){
+  PLANT_PHOTOS.forEach(p=>{try{URL.revokeObjectURL(p.url)}catch{}});
+  PLANT_PHOTOS=[];
+  ADD_MODE=false;
+  $('photoTray').hidden=true;
+  $('photoTray').replaceChildren();
+}
+
+function renderPhotoTray(){
+  const tray=$('photoTray');
+  tray.replaceChildren();
+  if(PLANT_PHOTOS.length<2){
+    tray.hidden=true;
+    return;
+  }
+  el('span',`Comparing ${PLANT_PHOTOS.length}/4 photos`,tray,'tray-label');
+  PLANT_PHOTOS.forEach((p,idx)=>{
+    const item=el('div','',tray,'tray-item');
+    const im=el('img','',item);im.src=p.url;im.alt=`Photo ${idx+1}`;
+    const rm=el('button','×',item,'tray-rm');
+    rm.type='button';rm.title='Remove photo';
+    rm.onclick=()=>{
+      try{URL.revokeObjectURL(p.url)}catch{}
+      PLANT_PHOTOS.splice(idx,1);
+      if(PLANT_PHOTOS.length)runComparison();
+      else{clearPlantPhotos();resetDiagHero();$('pics').hidden=true;$('out').replaceChildren();}
+    };
+  });
+  tray.hidden=false;
+}
+
+function appendExtraPhotoControls(parent,isUncertain){
+  const actions=el('div','',parent,'retry-actions');
+  if(PLANT_PHOTOS.length<4){
+    const addBtn=el('button',isUncertain?'Add another angle of this plant':'Add another photo to verify',actions,'tab on');
+    addBtn.type='button';
+    addBtn.onclick=()=>{ADD_MODE=true;$('extraFile').click();};
+  }
+  if(PLANT_PHOTOS.length>0){
+    const rst=el('button','Start new plant',actions,'tab');
+    rst.type='button';
+    rst.onclick=()=>{
+      clearPlantPhotos();
+      resetDiagHero();
+      $('pics').hidden=true;$('pics').replaceChildren();
+      $('out').replaceChildren();
+      el('div','Tap + on the blue card or choose a quick test sample to start a new scan.',$('out'),'empty-state');
+      $('fileInfo').textContent='Tap + or drop a photo';
+    };
+  }
+}
+
+async function runComparison(){
   const pics=$('pics'),out=$('out');
+  renderPhotoTray();
   pics.hidden=false;pics.replaceChildren();out.replaceChildren();
+  const latest=PLANT_PHOTOS[PLANT_PHOTOS.length-1];
   const fig1=el('figure','',pics,'pic-box');
-  const orig=el('img','',fig1);orig.alt='Uploaded image';orig.src=URL.createObjectURL(file);
-  el('figcaption','Uploaded image',fig1);
-  $('fileInfo').textContent=`${file.name} (${(file.size/1024).toFixed(0)} KB)`;
-  $('diagCrop').textContent='Scanning';
+  const orig=el('img','',fig1);orig.alt='Uploaded image';orig.src=latest.url;
+  el('figcaption',PLANT_PHOTOS.length>1?`Latest photo (#${PLANT_PHOTOS.length})`:'Uploaded image',fig1);
+  $('fileInfo').textContent=PLANT_PHOTOS.length>1
+    ?`${PLANT_PHOTOS.length} photos of this plant`
+    :`${latest.name} (${(latest.size/1024).toFixed(0)} KB)`;
+  $('diagCrop').textContent=PLANT_PHOTOS.length>1?'Comparing photos':'Scanning';
   $('diagTitle').textContent='Analyzing...';
   $('diagScore').textContent='...';
   const loading=el('div','',out,'empty-state');
   el('span','',loading,'spinner');
-  loading.append('Analyzing plant part & disease...');
-  const img=await shrink(file);
-  const body=new FormData();
-  body.append('file',img,img===file?file.name:'leaf.jpg');
+  loading.append(PLANT_PHOTOS.length>1?`Comparing ${PLANT_PHOTOS.length} photos together...`:'Analyzing plant part & disease...');
+
   const explain=$('explain').checked?'true':'false';
+  const useMulti=PLANT_PHOTOS.length>1;
+  const body=new FormData();
+  if(useMulti){
+    PLANT_PHOTOS.forEach(p=>body.append('files',p.blob,p.name));
+  }else{
+    body.append('file',latest.blob,latest.name);
+  }
+  const url=(useMulti?'/predict-multi':'/predict')+'?explain='+explain;
+
   try{
-    const r=await fetch('/predict?explain='+explain,{method:'POST',body});
+    const r=await fetch(url,{method:'POST',body});
     const d=await r.json();
     out.replaceChildren();
+
+    const renderPerImage=()=>{
+      if(!d.per_image||d.per_image.length<2)return;
+      const box=el('div','',out,'compare-box');
+      el('p',`Multi-photo comparison (${d.agreement||'combined'})`,box,'kicker');
+      const ul=el('ul','',box,'compare-list');
+      d.per_image.forEach(item=>{
+        const li=el('li','',ul);
+        const tag=item.is_soil?'Soil / Background':item.name;
+        el('span',`Photo ${item.index}: ${tag}`,li);
+        el('span',item.is_soil?'Ignored':`${(item.confidence*100).toFixed(1)}%`,li);
+      });
+    };
+
     if(!r.ok||!d.ok){
-      $('diagCrop').textContent='Not detected';
-      $('diagTitle').textContent='Unable to diagnose';
+      $('diagCrop').textContent=useMulti?`${d.num_images||PLANT_PHOTOS.length} photos checked`:'Not detected';
+      $('diagTitle').textContent='Need a clearer photo';
       $('diagScore').textContent='\u2014';
-      $('diagScoreLabel').textContent='try a clearer photo';
-      $('diagMeterFill').style.height='12%';
+      $('diagScoreLabel').textContent='add another angle to compare';
+      $('diagMeterFill').style.height='14%';
       const b=$('diagBadges');b.replaceChildren();
       if(d.part){el('span',d.part[0].toUpperCase()+d.part.slice(1),b,'frosted-badge')}
+      if(useMulti){el('span',`${PLANT_PHOTOS.length} remembered`,b,'frosted-badge')}
+      renderPerImage();
       el('p',d.reason||d.detail||'Prediction failed.',out,'callout');
       if(d.top3&&d.top3.length){
         el('p','Closest guesses: '+d.top3.map(t=>`${t.name} ${(t.p*100).toFixed(1)}%`).join(', '),out,'closest');
       }
+      appendExtraPhotoControls(out,true);
       return;
     }
+
     if(d.heatmap){
       const fig2=el('figure','',pics,'pic-box');
       const hm=el('img','',fig2);hm.alt='Occlusion sensitivity heatmap';hm.src=d.heatmap;
@@ -663,14 +773,19 @@ async function scan(file){
     $('diagCrop').textContent=d.crop;
     $('diagTitle').textContent=d.disease;
     $('diagScore').textContent=`${pct}%`;
-    $('diagScoreLabel').textContent='confidence score';
+    $('diagScoreLabel').textContent=useMulti?`combined from ${d.images_used||PLANT_PHOTOS.length} photos`:'confidence score';
     $('diagMeterFill').style.height=`${Math.max(10,Math.min(100,d.confidence*100))}%`;
     const badges=$('diagBadges');badges.replaceChildren();
+    if(useMulti){
+      el('span',`${d.num_images} photos (${d.agreement})`,badges,'frosted-badge');
+    }
     if(d.part){
       const pPct=d.part_confidence!=null?` ${(d.part_confidence*100).toFixed(0)}%`:'';
       el('span',`${d.part[0].toUpperCase()+d.part.slice(1)}${pPct}`,badges,'frosted-badge');
     }
     el('span',d.status==='healthy'?'Healthy':'Diseased',badges,'frosted-badge '+(d.status==='healthy'?'ok':'bad'));
+
+    renderPerImage();
 
     const topBox=el('div','',out,'top3');
     d.top3.forEach(t=>{
@@ -698,17 +813,35 @@ async function scan(file){
     });
     tabs.firstChild.click();
     el('div','Follow the product label and waiting period before harvest. Confirm chemical use with your local agriculture officer.',out,'callout');
-    const entry={name:d.remedy.name,pct:`${pct}%`,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
+    appendExtraPhotoControls(out,false);
+    const entry={name:`${d.remedy.name}${useMulti?' ('+PLANT_PHOTOS.length+' photos)':''}`,pct:`${pct}%`,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
     try{localStorage.setItem('pdd_hist',JSON.stringify([entry,...readHist()].slice(0,8)))}catch{}
     renderHistory();
   }catch{
     resetDiagHero();
     out.replaceChildren();
     el('p','Could not reach the prediction API. Please try again in a moment.',out,'callout');
+    appendExtraPhotoControls(out,true);
   }
 }
 
-$('file').onchange=e=>{scan(e.target.files[0]);e.target.value=''};
+async function scan(file,append=false){
+  if(!file)return;
+  if(!append)clearPlantPhotos();
+  if(PLANT_PHOTOS.length>=4)PLANT_PHOTOS.shift();
+  const shrunk=await shrink(file);
+  PLANT_PHOTOS.push({
+    blob:shrunk,
+    name:shrunk===file?file.name:'plant_photo.jpg',
+    size:file.size,
+    url:URL.createObjectURL(file),
+  });
+  ADD_MODE=false;
+  await runComparison();
+}
+
+$('file').onchange=e=>{scan(e.target.files[0],ADD_MODE);e.target.value=''};
+$('extraFile').onchange=e=>{scan(e.target.files[0],true);e.target.value=''};
 $('clearHist').onclick=()=>{try{localStorage.removeItem('pdd_hist')}catch{}renderHistory()};
 $('capToggle').onclick=()=>{
   const btn=$('capToggle'),panel=$('capPanel');
@@ -719,13 +852,13 @@ $('capToggle').onclick=()=>{
 const drop=$('drop');
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')};
 drop.ondragleave=()=>drop.classList.remove('drag');
-drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');scan(e.dataTransfer.files[0])};
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');scan(e.dataTransfer.files[0],false)};
 document.querySelectorAll('.sample-btn').forEach(btn=>{
   btn.onclick=async()=>{
     const src=btn.dataset.src;
     const r=await fetch(src);
     const blob=await r.blob();
-    scan(new File([blob],src.split('/').pop(),{type:blob.type||'image/jpeg'}));
+    scan(new File([blob],src.split('/').pop(),{type:blob.type||'image/jpeg'}),false);
   };
 });
 renderHistory();loadHealth();
