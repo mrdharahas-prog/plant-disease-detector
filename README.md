@@ -57,6 +57,20 @@ python scripts/check_env.py
 
 For inference only, install `pip install -r requirements.txt`.
 
+## Training the Real-World Multi-Part Model on Kaggle
+
+To detect real-world field photos of **leaves, stems, roots/tubers, fruits**, and reject **soil/background** (`other_or_soil`):
+
+1. Upload [notebooks/train_realworld_multipart_kaggle.ipynb](notebooks/train_realworld_multipart_kaggle.ipynb) to Kaggle (`File → Import Notebook`) and enable a GPU accelerator (**T4** or **P100**).
+2. Attach Kaggle datasets (`+ Add Input`):
+   - `abdallahalidev/plantvillage-dataset` (`color/` baseline, capped at 600/class)
+   - **PlantDoc** (real-world field leaves)
+   - **Tomato Fruit Diseases** (blossom-end rot, anthracnose, healthy)
+   - **Potato Crop Disease & Health Dataset** (`dry_rot`, `violet_root_rot`, `common_scab`, `gangrene`)
+   - **Soil Types / Multiclass Soil Image Dataset** (mapped to `other_or_soil` gate class)
+3. Click **Run All** — the notebook trains a multi-head `EfficientNet-B0` (`logits` + `part_logits`) with real-world Albumentations, two-stage fine-tuning, AMP, and sqrt class balancing.
+4. Download `multipart_model_bundle.zip`, copy `model.onnx`, `classes.json`, `part_classes.json`, and `model_meta.json` into `models/exported/`, and push to GitHub. `webapp/app.py` **auto-detects** the 2-output ONNX model and switches from the HSV filter to the learned plant-part gate.
+
 ## Deploy on Vercel
 
 1. Push this repository to GitHub (`mrdharahas-prog/plant-disease-detector`).

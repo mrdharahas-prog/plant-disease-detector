@@ -1,4 +1,9 @@
-"""Plant leaf disease detection API: FastAPI -> ONNX Runtime (CPU) -> remedy JSON."""
+"""Plant disease & multi-part detection API: FastAPI -> ONNX Runtime (CPU) -> remedy JSON.
+
+Supports both:
+  * Single-head ONNX (`logits`) — current 38-class PlantVillage leaf model.
+  * Multi-head ONNX (`logits`, `part_logits`) — real-world leaf/stem/root/fruit/soil model.
+"""
 from __future__ import annotations
 
 import base64
@@ -24,6 +29,7 @@ PROJECT_ROOT = APP_ROOT.parent
 
 MODEL_PATH = Path(os.getenv("MODEL_PATH", PROJECT_ROOT / "models" / "exported" / "model.onnx"))
 CLASSES_PATH = Path(os.getenv("CLASSES_PATH", PROJECT_ROOT / "models" / "exported" / "classes.json"))
+PART_CLASSES_PATH = Path(os.getenv("PART_CLASSES_PATH", PROJECT_ROOT / "models" / "exported" / "part_classes.json"))
 REMEDIES_PATH = Path(os.getenv("REMEDIES_PATH", PROJECT_ROOT / "backend" / "knowledge_base" / "remedies.json"))
 PUBLIC_DIR = PROJECT_ROOT / "public"
 
@@ -32,6 +38,7 @@ RESIZE_SHORT_SIDE = round(IMAGE_SIZE * 256 / 224)  # matches src/ml/data/dataset
 MAX_UPLOAD_BYTES = 10_000_000
 MIN_CONF = float(os.getenv("MIN_CONF", "0.70"))
 MIN_LEAF = float(os.getenv("MIN_LEAF", "0.15"))
+REJECT_PART_CONF = float(os.getenv("REJECT_PART_CONF", "0.60"))
 
 IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
@@ -48,6 +55,34 @@ def load_classes(path: Path) -> list[str]:
     return sorted(data, key=data.get)
 
 
+def fallback_remedy(label: str, part: str | None = None) -> dict:
+    """Build a safe fallback entry when a newly trained Kaggle class lacks a custom remedy entry."""
+    if "___" in label:
+        crop_raw, disease_raw = label.split("___", 1)
+    else:
+        crop_raw, disease_raw = (part or "Plant").title(), label
+    crop = crop_raw.replace("_", " ").strip()
+    disease = disease_raw.replace("_", " ").strip()
+    is_healthy = "healthy" in disease.lower()
+    return {
+        "crop": crop,
+        "disease": disease,
+        "name": f"{crop} — {disease}",
+        "status": "healthy" if is_healthy else "diseased",
+        "organic": ["No treatment needed."] if is_healthy else [
+            "Isolate and remove severely affected plant tissue where practical.",
+            "Improve airflow, drainage, and field sanitation.",
+        ],
+        "chemical": ["Do not spray."] if is_healthy else [
+            "Consult your local agriculture officer for a labeled treatment matched to this crop and plant part."
+        ],
+        "prevention": [
+            "Inspect leaves, stems, roots, and fruits weekly.",
+            "Rotate crops and use certified disease-free planting material.",
+        ],
+    }
+
+
 for required in (MODEL_PATH, CLASSES_PATH, REMEDIES_PATH):
     if not required.is_file():
         raise SystemExit(f"Missing required file: {required}")
@@ -55,14 +90,23 @@ for required in (MODEL_PATH, CLASSES_PATH, REMEDIES_PATH):
 CLASS_NAMES = load_classes(CLASSES_PATH)
 REMEDIES: dict[str, dict] = json.loads(REMEDIES_PATH.read_text(encoding="utf-8"))
 
-missing_remedies = [c for c in CLASS_NAMES if c not in REMEDIES]
-if missing_remedies:
-    raise SystemExit(f"Missing remedy entries for classes: {missing_remedies}")
-
 SESSION = ort.InferenceSession(str(MODEL_PATH), providers=["CPUExecutionProvider"])
 INPUT_META = SESSION.get_inputs()[0]
 INPUT_NAME = INPUT_META.name
+OUTPUT_COUNT = len(SESSION.get_outputs())
+MULTI_HEAD = OUTPUT_COUNT >= 2
 DYNAMIC_BATCH = not isinstance(INPUT_META.shape[0], int) or INPUT_META.shape[0] != 1
+
+if MULTI_HEAD and PART_CLASSES_PATH.is_file():
+    PART_NAMES = load_classes(PART_CLASSES_PATH)
+elif MULTI_HEAD:
+    PART_NAMES = ["leaf", "stem", "root", "fruit", "other_or_soil"]
+else:
+    PART_NAMES = []
+
+missing_remedies = [c for c in CLASS_NAMES if c not in REMEDIES]
+if missing_remedies:
+    logger.warning("No custom remedy entries for %d classes (fallback enabled): %s", len(missing_remedies), missing_remedies[:5])
 
 
 def preprocess_pil(img: Image.Image) -> Image.Image:
@@ -97,16 +141,25 @@ def softmax(logits: np.ndarray) -> np.ndarray:
     return exp / exp.sum(axis=1, keepdims=True)
 
 
-def predict_batch(images: list[np.ndarray]) -> np.ndarray:
+def run_model_batch(images: list[np.ndarray]) -> tuple[np.ndarray, np.ndarray | None]:
     batch = to_tensor_batch(images)
-    out = SESSION.run(None, {INPUT_NAME: batch})[0]
-    if out.shape[0] == 1 and out[0].min() >= 0.0 and abs(float(out[0].sum()) - 1.0) < 1e-3:
-        return out
-    return softmax(out)
+    outputs = SESSION.run(None, {INPUT_NAME: batch})
+    disease_out = outputs[0]
+    if disease_out.shape[0] == 1 and disease_out[0].min() >= 0.0 and abs(float(disease_out[0].sum()) - 1.0) < 1e-3:
+        disease_probs = disease_out
+    else:
+        disease_probs = softmax(disease_out)
+    part_probs = softmax(outputs[1]) if (MULTI_HEAD and len(outputs) >= 2) else None
+    return disease_probs, part_probs
+
+
+def predict_batch(images: list[np.ndarray]) -> np.ndarray:
+    disease_probs, _ = run_model_batch(images)
+    return disease_probs
 
 
 def leaf_fraction(img: Image.Image) -> float:
-    """Share of yellow/green/brown pixels as a fast non-leaf pre-filter."""
+    """Share of yellow/green/brown pixels as a fast non-leaf pre-filter (single-head mode only)."""
     h, s, v = (np.asarray(c, dtype=np.int16) for c in img.convert("HSV").split())
     return float(((h >= 10) & (h <= 120) & (s > 50) & (v > 40)).mean())
 
@@ -140,11 +193,15 @@ def occlusion_map(img: Image.Image, target_idx: int, base_prob: float) -> str | 
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
+def remedy_for(label: str, part: str | None = None) -> dict:
+    return REMEDIES.get(label) or fallback_remedy(label, part=part)
+
+
 def supported_crops() -> list[str]:
-    return sorted({entry["crop"] for entry in REMEDIES.values()})
+    return sorted({remedy_for(label)["crop"] for label in CLASS_NAMES})
 
 
-app = FastAPI(title="Plant Disease Detector", version="2.0.0")
+app = FastAPI(title="Plant Disease Detector", version="2.1.0")
 if (PUBLIC_DIR / "demo").is_dir():
     app.mount("/demo", StaticFiles(directory=str(PUBLIC_DIR / "demo")), name="demo")
 
@@ -161,6 +218,8 @@ def health() -> dict:
         "num_classes": len(CLASS_NAMES),
         "crops": supported_crops(),
         "model_path": MODEL_PATH.name,
+        "multi_head": MULTI_HEAD,
+        "part_classes": PART_NAMES,
         "dynamic_batch": DYNAMIC_BATCH,
     }
 
@@ -170,12 +229,13 @@ def list_classes() -> dict:
     return {
         "count": len(CLASS_NAMES),
         "crops": supported_crops(),
+        "part_classes": PART_NAMES,
         "classes": [
             {
                 "label": label,
-                "crop": REMEDIES[label]["crop"],
-                "disease": REMEDIES[label]["disease"],
-                "status": REMEDIES[label]["status"],
+                "crop": remedy_for(label)["crop"],
+                "disease": remedy_for(label)["disease"],
+                "status": remedy_for(label)["status"],
             }
             for label in CLASS_NAMES
         ],
@@ -200,41 +260,60 @@ def predict(
         raise HTTPException(400, "That file is not a readable image.")
 
     img = preprocess_pil(raw_img)
-    if leaf_fraction(img) < MIN_LEAF:
+
+    # Single-head leaf-only model keeps the fast HSV pre-filter; multi-head uses the learned part head.
+    if not MULTI_HEAD and leaf_fraction(img) < MIN_LEAF:
         return {
             "ok": False,
             "reason": "This does not look like a leaf. Take a close photo of one plant leaf filling the frame.",
         }
 
-    probs = predict_batch([np.asarray(img)])[0]
-    if len(probs) != len(CLASS_NAMES):
+    probs, part_probs = run_model_batch([np.asarray(img)])
+    probs_row = probs[0]
+    if len(probs_row) != len(CLASS_NAMES):
         raise HTTPException(500, "classes.json does not match the model output size.")
 
-    idx = int(probs.argmax())
+    detected_part: str | None = None
+    part_conf: float | None = None
+    if part_probs is not None and PART_NAMES:
+        p_idx = int(part_probs[0].argmax())
+        detected_part = PART_NAMES[p_idx] if p_idx < len(PART_NAMES) else None
+        part_conf = float(part_probs[0, p_idx])
+        if detected_part == "other_or_soil" and part_conf >= REJECT_PART_CONF:
+            return {
+                "ok": False,
+                "part": detected_part,
+                "part_confidence": part_conf,
+                "reason": "This looks like soil or background rather than an infected plant leaf, stem, root, or fruit.",
+            }
+
+    idx = int(probs_row.argmax())
     label = CLASS_NAMES[idx]
-    confidence = float(probs[idx])
+    confidence = float(probs_row[idx])
     if confidence < MIN_CONF:
         return {
             "ok": False,
+            "part": detected_part,
+            "part_confidence": part_conf,
             "reason": (
                 f"Low confidence ({confidence * 100:.1f}%). "
-                "Retake the photo in daylight with one clear leaf filling the frame."
+                "Retake the photo in daylight focusing on the affected plant part."
             ),
             "top3": [
                 {
                     "label": CLASS_NAMES[int(i)],
-                    "name": REMEDIES[CLASS_NAMES[int(i)]]["name"],
-                    "crop": REMEDIES[CLASS_NAMES[int(i)]]["crop"],
-                    "p": float(probs[int(i)]),
+                    "name": remedy_for(CLASS_NAMES[int(i)], part=detected_part)["name"],
+                    "crop": remedy_for(CLASS_NAMES[int(i)], part=detected_part)["crop"],
+                    "p": float(probs_row[int(i)]),
                 }
-                for i in probs.argsort()[::-1][:3]
+                for i in probs_row.argsort()[::-1][:3]
             ],
         }
 
-    remedy = REMEDIES[label]
-    top = [int(i) for i in probs.argsort()[::-1][:3]]
+    remedy = remedy_for(label, part=detected_part)
+    top = [int(i) for i in probs_row.argsort()[::-1][:3]]
     heatmap = occlusion_map(img, idx, confidence) if explain else None
-    logger.info("Predicted %s (%.1f%%) explain=%s", label, confidence * 100, explain)
+    logger.info("Predicted %s (%.1f%%) part=%s explain=%s", label, confidence * 100, detected_part, explain)
 
     return {
         "ok": True,
@@ -242,14 +321,16 @@ def predict(
         "crop": remedy["crop"],
         "disease": remedy["disease"],
         "status": remedy["status"],
+        "part": detected_part,
+        "part_confidence": part_conf,
         "confidence": confidence,
         "remedy": remedy,
         "top3": [
             {
                 "label": CLASS_NAMES[i],
-                "name": REMEDIES[CLASS_NAMES[i]]["name"],
-                "crop": REMEDIES[CLASS_NAMES[i]]["crop"],
-                "p": float(probs[i]),
+                "name": remedy_for(CLASS_NAMES[i], part=detected_part)["name"],
+                "crop": remedy_for(CLASS_NAMES[i], part=detected_part)["crop"],
+                "p": float(probs_row[i]),
             }
             for i in top
         ],

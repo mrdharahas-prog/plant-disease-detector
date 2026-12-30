@@ -1,15 +1,11 @@
 """
-Stratified train / val / test split  (Phase 1, Milestone 1)
-
-Why manifests (CSV of paths) instead of copying images into folders?
-  * zero extra disk usage, instant to regenerate
-  * the CSVs are committed to git -> every experiment uses the SAME test set
-  * stratification keeps each class's proportion identical in all three splits
+Stratified train / val / test split with plant-part metadata (Phase 1, Milestone 1+)
 
 Outputs (data/splits/):
-  train.csv, val.csv, test.csv      columns: path,label,label_idx,source
+  train.csv, val.csv, test.csv      columns: path,label,label_idx,source,part,part_idx
   class_to_idx.json                 label -> integer id (alphabetical, stable)
-  split_summary.json                per-class counts per split
+  part_classes.json                 canonical plant-part list
+  split_summary.json                per-class and per-part counts per split
 
 Run from project root:  python -m src.ml.data.split_dataset
 """
@@ -22,6 +18,7 @@ import sys
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
+from src.ml.data.part_mapping import PART_CLASSES, PART_TO_IDX, infer_plant_part
 from src.ml.utils.config import PROJECT_ROOT, load_config, seed_everything
 
 
@@ -48,12 +45,18 @@ def main() -> None:
     class_to_idx = {c: i for i, c in enumerate(classes)}
     df["label_idx"] = df["label"].map(class_to_idx)
 
+    overrides = cfg["data"].get("part_overrides") or {}
+    df["part"] = df["label"].map(lambda lbl: infer_plant_part(lbl, overrides))
+    df["part_idx"] = df["part"].map(PART_TO_IDX)
+
     # Step 1: carve out the test set; Step 2: split the remainder into train/val.
     train_val, test = train_test_split(
-        df, test_size=test_ratio, stratify=df["label"], random_state=seed)
+        df, test_size=test_ratio, stratify=df["label"], random_state=seed
+    )
     rel_val = val_ratio / (1.0 - test_ratio)
     train, val = train_test_split(
-        train_val, test_size=rel_val, stratify=train_val["label"], random_state=seed)
+        train_val, test_size=rel_val, stratify=train_val["label"], random_state=seed
+    )
 
     # Leakage guard: no identical file may appear in two splits.
     s_tr, s_va, s_te = set(train["md5"]), set(val["md5"]), set(test["md5"])
@@ -61,18 +64,31 @@ def main() -> None:
     if overlap:
         sys.exit(f"[ERROR] {len(overlap)} duplicate images leak across splits.")
 
-    cols = ["path", "label", "label_idx", "source"]
+    cols = ["path", "label", "label_idx", "source", "part", "part_idx"]
     for name, part in (("train", train), ("val", val), ("test", test)):
         part.sort_values(["label", "path"])[cols].to_csv(splits_dir / f"{name}.csv", index=False)
 
     with (splits_dir / "class_to_idx.json").open("w", encoding="utf-8") as f:
         json.dump(class_to_idx, f, indent=2)
 
+    with (splits_dir / "part_classes.json").open("w", encoding="utf-8") as f:
+        json.dump(PART_CLASSES, f, indent=2)
+
     summary = {
         "seed": seed,
         "totals": {"train": len(train), "val": len(val), "test": len(test)},
+        "by_part": {
+            p: {
+                "train": int((train["part"] == p).sum()),
+                "val": int((val["part"] == p).sum()),
+                "test": int((test["part"] == p).sum()),
+            }
+            for p in PART_CLASSES
+            if (df["part"] == p).any()
+        },
         "per_class": {
             c: {
+                "part": infer_plant_part(c, overrides),
                 "train": int((train["label"] == c).sum()),
                 "val": int((val["label"] == c).sum()),
                 "test": int((test["label"] == c).sum()),
@@ -88,6 +104,7 @@ def main() -> None:
     print(f"Classes : {len(classes)}")
     for name, part in (("train", train), ("val", val), ("test", test)):
         print(f"{name:<6}: {len(part):>6}  ({len(part) / n:.1%})")
+    print("Parts   :", summary["by_part"])
     print("No cross-split duplicates detected.")
     print(f"Manifests -> {splits_dir}")
     print("=" * 60)

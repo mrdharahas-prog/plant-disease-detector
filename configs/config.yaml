@@ -1,4 +1,4 @@
-# Single source of truth for paths and hyper-parameters.
+# Single source of truth for paths, datasets, and hyper-parameters.
 project:
   name: plant-disease-detection
   seed: 42
@@ -11,7 +11,13 @@ paths:
 
 data:
   # Sub-folders of data/raw to merge. Each must look like <source>/<class_name>/<images>.
-  # Add Indian-crop datasets here later, e.g. "rice_leaf", "cotton_leaf".
+  # Recommended real-world multi-part mix (used by Kaggle notebook too):
+  #   - plantvillage          (lab leaves baseline)
+  #   - plantdoc              (real-world field leaves)
+  #   - tomato_fruit_disease  (fruits, blossom-end rot, anthracnose)
+  #   - potato_tuber_root_rot (roots/tubers, dry rot, violet root rot, scab)
+  #   - stem_diseases         (stems/stalks/blight/canker)
+  #   - soil_background       (soil & non-plant negatives for OOD rejection)
   sources:
     - plantvillage
   allowed_extensions: [".jpg", ".jpeg", ".png", ".bmp", ".webp"]
@@ -20,7 +26,21 @@ data:
   val_ratio: 0.15
   test_ratio: 0.15
   image_size: 224             # MobileNetV2 / EfficientNet-B0 native input
+  augmentation_profile: realworld   # "standard" or "realworld"
+  use_weighted_sampler: true  # balance smaller field/stem/root classes against PlantVillage
+  part_overrides: {}          # optional {"raw_class_name": "stem"|"root"|"fruit"|"leaf"|"other_or_soil"}
+
+model:
+  arch: efficientnet_b0       # "mobilenet_v2" (~9 MB ONNX) or "efficientnet_b0" (~16 MB ONNX)
+  dropout: 0.3
+  multi_head: true            # predicts both disease class AND plant part / soil-background gate
 
 train:
-  batch_size: 32              # safe for 4 GB VRAM at 224px with AMP; raise if VRAM allows
+  batch_size: 32              # safe for 4 GB VRAM at 224px with AMP; raise on Kaggle T4/P100
   num_workers: 4              # set 0 if Windows DataLoader workers misbehave
+  epochs: 20
+  warmup_epochs: 3            # Stage 1: head-only warmup before full backbone unfreeze
+  lr: 0.0003
+  weight_decay: 0.0001
+  label_smoothing: 0.1
+  part_loss_weight: 0.4
