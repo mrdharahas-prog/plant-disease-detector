@@ -53,6 +53,9 @@ def test_exported_classes_map_cleanly_to_remedies() -> None:
     remedy = webapp_module.remedy_for("datasets___Tomato___Early_blight")
     assert remedy["crop"] == "Tomato"
     assert "mancozeb" in " ".join(remedy["chemical"]).lower()
+    corn = webapp_module.remedy_for("datasets___Corn_rust_leaf", part="fruit")
+    assert corn["crop"] == "Corn (maize)"
+    assert "Fruit" not in corn["name"]
 
 
 def test_preprocess_pil_aspect_ratio_and_size() -> None:
@@ -130,7 +133,9 @@ def test_predict_rejects_blank_non_plant_image(client: TestClient) -> None:
     buf.seek(0)
     resp = client.post("/predict", files={"file": ("blue.png", buf, "image/png")})
     assert resp.status_code == 200
-    assert resp.json()["ok"] is False
+    payload = resp.json()
+    assert payload["ok"] is False
+    assert "top3" not in payload
 
 
 def test_predict_rejects_corrupt_file(client: TestClient) -> None:

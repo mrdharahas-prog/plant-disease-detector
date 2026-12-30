@@ -37,6 +37,7 @@ IMAGE_SIZE = 224
 RESIZE_SHORT_SIDE = round(IMAGE_SIZE * 256 / 224)  # matches src/ml/data/dataset.py (256 -> crop 224)
 MAX_UPLOAD_BYTES = 10_000_000
 MIN_CONF = float(os.getenv("MIN_CONF", "0.60"))
+BORDERLINE_CONF = float(os.getenv("BORDERLINE_CONF", "0.35"))
 MIN_LEAF = float(os.getenv("MIN_LEAF", "0.15"))
 REJECT_PART_CONF = float(os.getenv("REJECT_PART_CONF", "0.60"))
 
@@ -59,15 +60,47 @@ def _strip_source_prefix(label: str) -> str:
     return label.removeprefix("datasets___")
 
 
+_CROP_KEYWORDS = (
+    ("bell_pepper", "Bell pepper"),
+    ("pepper", "Bell pepper"),
+    ("apple", "Apple"),
+    ("blueberry", "Blueberry"),
+    ("cherry", "Cherry"),
+    ("corn", "Corn (maize)"),
+    ("grape", "Grape"),
+    ("orange", "Orange (citrus)"),
+    ("peach", "Peach"),
+    ("potato", "Potato"),
+    ("raspberry", "Raspberry"),
+    ("soyabean", "Soybean"),
+    ("soybean", "Soybean"),
+    ("squash", "Squash"),
+    ("strawberry", "Strawberry"),
+    ("tomato", "Tomato"),
+    ("roughbark", "Cinnamon (stem)"),
+    ("stripecanker", "Cinnamon (stem)"),
+)
+
+
+def _infer_crop_from_label(clean: str, part: str | None = None) -> str:
+    low = clean.lower().replace(" ", "_")
+    for key, crop_name in _CROP_KEYWORDS:
+        if key in low:
+            return crop_name
+    if part == "fruit" or clean.lower() in {"blossom", "buck", "catfaced", "crack", "anthracnose", "mold", "spot"}:
+        return "Tomato (fruit)"
+    return "Plant"
+
+
 def fallback_remedy(label: str, part: str | None = None) -> dict:
     """Build a clean remedy entry when a Kaggle class has no custom entry in remedies.json."""
     clean = _strip_source_prefix(label)
     if "___" in clean:
         crop_raw, disease_raw = clean.split("___", 1)
+        crop = crop_raw.replace("_", " ").strip()
     else:
-        crop_raw = f"{(part or 'Plant').title()}"
+        crop = _infer_crop_from_label(clean, part=part)
         disease_raw = clean
-    crop = crop_raw.replace("_", " ").strip()
     disease = disease_raw.replace("_", " ").strip()
     if disease.lower() == "blossom":
         crop, disease = "Tomato (fruit)", "Blossom-end rot"
@@ -316,6 +349,14 @@ def predict(
     idx = int(probs_row.argmax())
     label = CLASS_NAMES[idx]
     confidence = float(probs_row[idx])
+    if confidence < BORDERLINE_CONF:
+        return {
+            "ok": False,
+            "reason": (
+                "This does not appear to be a supported plant leaf, stem, or fruit. "
+                "Please upload a clear photo of an affected plant part."
+            ),
+        }
     if confidence < MIN_CONF:
         return {
             "ok": False,

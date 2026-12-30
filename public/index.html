@@ -342,8 +342,8 @@ async function scan(file){
   const pics=$('pics'),out=$('out');
   pics.hidden=false;pics.replaceChildren();out.replaceChildren();
   const fig1=el('figure','',pics,'pic-box');
-  const orig=el('img','',fig1);orig.alt='Uploaded leaf';orig.src=URL.createObjectURL(file);
-  el('figcaption','Input leaf image',fig1);
+  const orig=el('img','',fig1);orig.alt='Uploaded image';orig.src=URL.createObjectURL(file);
+  el('figcaption','Uploaded image',fig1);
   $('fileInfo').textContent=`${file.name} (${(file.size/1024).toFixed(0)} KB)`;
     const loading=el('div','',out);
     el('span','',loading,'spinner');
