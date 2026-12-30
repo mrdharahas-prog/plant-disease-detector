@@ -156,21 +156,33 @@ h1{margin:0;font-size:1.55rem;letter-spacing:-.02em}
 .stat .v{font-size:1.35rem;font-weight:800;color:var(--accent);letter-spacing:-.02em}
 .stat .k{font-size:.78rem;color:var(--muted);font-weight:600}
 .section{margin-top:20px}
-.flow{
-  list-style:none;padding:0;margin:0;
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;
-}
-.flow li{
-  padding:10px 12px;border:1px solid var(--border);border-radius:12px;
-  background:var(--card-alt);font-size:.8rem;
-}
-.flow li b{display:block;color:var(--accent);font-size:.74rem;margin-bottom:2px}
-.flow li.gate{border-color:var(--warn)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.steps-list{margin:0 0 14px;padding-left:20px;font-size:.88rem;color:var(--muted)}
+.steps-list li{margin-bottom:4px}
+.steps-list b{color:var(--text)}
+.chips-label{margin:12px 0 6px;font-size:.82rem;font-weight:700;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{
-  padding:4px 10px;border-radius:999px;font-size:.76rem;
-  background:var(--card-alt);border:1px solid var(--border);color:var(--muted);font-weight:600;
+  padding:5px 12px;border-radius:999px;font-size:.78rem;
+  background:var(--card-alt);border:1px solid var(--border);color:var(--text);
+  font-weight:600;cursor:pointer;transition:.15s ease;
 }
+.chip:hover{border-color:var(--accent-bright);color:var(--accent)}
+.chip.on{background:var(--accent-bright);border-color:var(--accent-bright);color:#fff}
+.crop-detail{
+  margin-top:12px;padding:12px 14px;border:1px solid var(--border);
+  border-radius:12px;background:var(--card-alt);
+}
+.crop-detail-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px}
+.crop-detail-head strong{font-size:.95rem;color:var(--accent)}
+.crop-detail-head span{font-size:.78rem;color:var(--muted)}
+.crop-diseases{margin:0;padding-left:4px;font-size:.86rem;display:grid;gap:5px}
+.crop-diseases li{display:flex;align-items:center;gap:8px;list-style:none}
+.crop-diseases li::before{content:'\2022';color:var(--accent);font-weight:700}
+.crop-diseases .mini-badge{
+  padding:1px 7px;border-radius:999px;font-size:.68rem;font-weight:700;
+}
+.crop-diseases .mini-badge.healthy{background:var(--ok-bg);color:var(--ok)}
+.crop-diseases .mini-badge.diseased{background:var(--bad-bg);color:var(--bad)}
 .hist-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .btn-ghost{
   padding:5px 11px;border-radius:8px;border:1px solid var(--border);
@@ -191,7 +203,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:.8rem}
       <div class="logo" aria-hidden="true">&#127807;</div>
       <div>
         <h1>Plant Disease Detector</h1>
-        <p class="subtitle">AI-powered leaf disease diagnosis &amp; remedy portal &mdash; B.Tech Capstone (KKR &amp; KSR Institute, JNTUK R23)</p>
+        <p class="subtitle">AI-powered leaf disease diagnosis &amp; remedy portal</p>
       </div>
     </div>
     <div class="pills">
@@ -257,17 +269,16 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:.8rem}
   </section>
 
   <section class="card section" aria-labelledby="how-heading">
-    <h2 id="how-heading">Inference pipeline &amp; supported crops</h2>
-    <ol class="flow">
-      <li><b>Step 1</b>Client resize (max 1024 px JPEG)</li>
-      <li><b>Step 2</b>Short-side 256, center-crop 224&times;224</li>
-      <li><b>Step 3</b>EfficientNet-B0 shared backbone (ONNX)</li>
-      <li class="gate"><b>Step 4 &bull; Gate</b>Learned part head rejects soil/bg</li>
-      <li class="gate"><b>Step 5 &bull; Gate</b>Accept confidence &ge; 0.60, else retake</li>
-      <li><b>Step 6</b>Batched 7&times;7 occlusion heatmap</li>
-      <li><b>Step 7</b>Remedy lookup (organic, chemical, prevention)</li>
-    </ol>
+    <h2 id="how-heading">How it works &amp; supported crops</h2>
+    <ul class="steps-list">
+      <li><b>Resize &amp; crop:</b> image is resized client-side, then center-cropped to 224&times;224</li>
+      <li><b>Analyze:</b> EfficientNet-B0 ONNX predicts both the plant part and disease</li>
+      <li><b>Safety gate:</b> rejects soil/background and low-confidence (&lt; 0.60) photos</li>
+      <li><b>Explain &amp; advise:</b> generates occlusion heatmap and organic, chemical &amp; prevention steps</li>
+    </ul>
+    <p class="chips-label">Supported crops (click a crop to view recorded diseases):</p>
     <div id="cropChips" class="chips"></div>
+    <div id="cropDetail" class="crop-detail" hidden></div>
   </section>
 
   <section class="card section">
@@ -279,7 +290,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:.8rem}
   </section>
 
   <footer>
-    This is an AI agent which can make mistakes, so for more accurate results please consult your local agriculture officer.
+    This is a work by AI which can make mistakes so please consult your local agriculture officer for more accurate results.
   </footer>
 </div>
 
@@ -319,6 +330,57 @@ function shrink(file,max=1024){
     im.src=url;
   });
 }
+let CROP_MAP={};
+let ACTIVE_CROP=null;
+
+function renderCropDetail(crop){
+  const box=$('cropDetail');
+  const chips=$('cropChips');
+  if(!crop||ACTIVE_CROP===crop){
+    ACTIVE_CROP=null;
+    box.hidden=true;
+    [...chips.children].forEach(c=>c.classList.remove('on'));
+    return;
+  }
+  ACTIVE_CROP=crop;
+  [...chips.children].forEach(c=>c.classList.toggle('on',c.dataset.crop===crop));
+  const items=(CROP_MAP[crop]||[]).slice().sort((a,b)=>a.disease.localeCompare(b.disease));
+  box.replaceChildren();
+  const head=el('div','',box,'crop-detail-head');
+  el('strong',crop,head);
+  el('span',`${items.length} recorded ${items.length===1?'condition':'conditions'}`,head);
+  const ul=el('ul','',box,'crop-diseases');
+  items.forEach(item=>{
+    const li=el('li','',ul);
+    el('span',item.disease,li);
+    el('span',item.status==='healthy'?'Healthy':'Diseased',li,'mini-badge '+(item.status==='healthy'?'healthy':'diseased'));
+  });
+  box.hidden=false;
+}
+
+async function loadCropBrowser(){
+  try{
+    const r=await fetch('/classes');
+    if(!r.ok)return;
+    const d=await r.json();
+    const map={};
+    (d.classes||[]).forEach(item=>{
+      if(!item.label||item.label.startsWith('Background___'))return;
+      if(!map[item.crop])map[item.crop]=[];
+      const exists=map[item.crop].some(x=>x.disease.toLowerCase()===item.disease.toLowerCase());
+      if(!exists)map[item.crop].push(item);
+    });
+    CROP_MAP=map;
+    const chips=$('cropChips');chips.replaceChildren();
+    Object.keys(map).sort().forEach(crop=>{
+      const btn=el('button',crop,chips,'chip');
+      btn.type='button';
+      btn.dataset.crop=crop;
+      btn.onclick=()=>renderCropDetail(crop);
+    });
+  }catch{}
+}
+
 async function loadHealth(){
   try{
     const r=await fetch('/health');
@@ -329,9 +391,8 @@ async function loadHealth(){
     if(d.crops&&d.crops.length){
       $('scopePill').textContent=d.multi_head?`${d.num_classes} Classes • Leaf/Stem/Fruit/Soil`:`${d.num_classes} Classes • ${d.crops.length} Crops`;
       $('archPill').textContent=d.multi_head?'EfficientNet-B0 Multi-Head':'MobileNetV2 ONNX';
-      const chips=$('cropChips');chips.replaceChildren();
-      d.crops.forEach(c=>el('span',c,chips,'chip'));
     }
+    loadCropBrowser();
   }catch{
     $('statusDot').classList.add('off');
     $('statusText').textContent='API Offline';
