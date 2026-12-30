@@ -1,0 +1,21 @@
+# Exclude training artifacts and local-only directories from Vercel bundle
+.git
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+configs
+data
+Demo
+docs
+logs
+models/checkpoints
+notebooks
+reports
+scripts
+src
+tests
+requirements-ml.txt
+README.md

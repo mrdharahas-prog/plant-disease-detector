@@ -1,0 +1,13 @@
+# =====================================================================
+# Plant Disease Detection & Remedy Recommendation
+# Slim inference & Vercel serverless runtime dependencies.
+# For full ML training/evaluation/testing, install requirements-ml.txt.
+# =====================================================================
+
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+pydantic>=2.6
+onnxruntime>=1.18
+numpy>=1.26,<3
+pillow>=10.0

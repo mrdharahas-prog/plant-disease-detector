@@ -1,0 +1,261 @@
+"""Plant leaf disease detection API: FastAPI -> ONNX Runtime (CPU) -> remedy JSON."""
+from __future__ import annotations
+
+import base64
+import io
+import json
+import logging
+import os
+from pathlib import Path
+
+import numpy as np
+import onnxruntime as ort
+import uvicorn
+from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from PIL import Image, ImageOps, UnidentifiedImageError
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+logger = logging.getLogger("plant_disease_api")
+
+APP_ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = APP_ROOT.parent
+
+MODEL_PATH = Path(os.getenv("MODEL_PATH", PROJECT_ROOT / "models" / "exported" / "model.onnx"))
+CLASSES_PATH = Path(os.getenv("CLASSES_PATH", PROJECT_ROOT / "models" / "exported" / "classes.json"))
+REMEDIES_PATH = Path(os.getenv("REMEDIES_PATH", PROJECT_ROOT / "backend" / "knowledge_base" / "remedies.json"))
+PUBLIC_DIR = PROJECT_ROOT / "public"
+
+IMAGE_SIZE = 224
+RESIZE_SHORT_SIDE = round(IMAGE_SIZE * 256 / 224)  # matches src/ml/data/dataset.py (256 -> crop 224)
+MAX_UPLOAD_BYTES = 10_000_000
+MIN_CONF = float(os.getenv("MIN_CONF", "0.70"))
+MIN_LEAF = float(os.getenv("MIN_LEAF", "0.15"))
+
+IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
+IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
+
+
+def load_classes(path: Path) -> list[str]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(data, dict) and "classes" in data:
+        data = data["classes"]
+    if isinstance(data, list):
+        return data
+    if all(str(k).isdigit() for k in data):
+        return [data[k] for k in sorted(data, key=int)]
+    return sorted(data, key=data.get)
+
+
+for required in (MODEL_PATH, CLASSES_PATH, REMEDIES_PATH):
+    if not required.is_file():
+        raise SystemExit(f"Missing required file: {required}")
+
+CLASS_NAMES = load_classes(CLASSES_PATH)
+REMEDIES: dict[str, dict] = json.loads(REMEDIES_PATH.read_text(encoding="utf-8"))
+
+missing_remedies = [c for c in CLASS_NAMES if c not in REMEDIES]
+if missing_remedies:
+    raise SystemExit(f"Missing remedy entries for classes: {missing_remedies}")
+
+SESSION = ort.InferenceSession(str(MODEL_PATH), providers=["CPUExecutionProvider"])
+INPUT_META = SESSION.get_inputs()[0]
+INPUT_NAME = INPUT_META.name
+DYNAMIC_BATCH = not isinstance(INPUT_META.shape[0], int) or INPUT_META.shape[0] != 1
+
+
+def preprocess_pil(img: Image.Image) -> Image.Image:
+    """Resize shorter side to 256 (preserving aspect ratio) then center-crop to 224x224."""
+    w, h = img.size
+    if w <= 0 or h <= 0:
+        raise ValueError("Invalid image dimensions")
+    scale = RESIZE_SHORT_SIDE / min(w, h)
+    new_w = max(IMAGE_SIZE, round(w * scale))
+    new_h = max(IMAGE_SIZE, round(h * scale))
+    resized = img.resize((new_w, new_h), Image.BILINEAR)
+    left = (new_w - IMAGE_SIZE) // 2
+    top = (new_h - IMAGE_SIZE) // 2
+    return resized.crop((left, top, left + IMAGE_SIZE, top + IMAGE_SIZE))
+
+
+def to_tensor_batch(images: list[np.ndarray]) -> np.ndarray:
+    arr = np.stack(images, axis=0).astype(np.float32) / 255.0
+    arr = (arr - IMAGENET_MEAN) / IMAGENET_STD
+    return arr.transpose(0, 3, 1, 2).astype(np.float32)
+
+
+def softmax(logits: np.ndarray) -> np.ndarray:
+    if logits.ndim == 1:
+        if logits.min() >= 0.0 and abs(float(logits.sum()) - 1.0) < 1e-3:
+            return logits
+        shifted = logits - logits.max()
+        exp = np.exp(shifted)
+        return exp / exp.sum()
+    shifted = logits - logits.max(axis=1, keepdims=True)
+    exp = np.exp(shifted)
+    return exp / exp.sum(axis=1, keepdims=True)
+
+
+def predict_batch(images: list[np.ndarray]) -> np.ndarray:
+    batch = to_tensor_batch(images)
+    out = SESSION.run(None, {INPUT_NAME: batch})[0]
+    if out.shape[0] == 1 and out[0].min() >= 0.0 and abs(float(out[0].sum()) - 1.0) < 1e-3:
+        return out
+    return softmax(out)
+
+
+def leaf_fraction(img: Image.Image) -> float:
+    """Share of yellow/green/brown pixels as a fast non-leaf pre-filter."""
+    h, s, v = (np.asarray(c, dtype=np.int16) for c in img.convert("HSV").split())
+    return float(((h >= 10) & (h <= 120) & (s > 50) & (v > 40)).mean())
+
+
+def occlusion_map(img: Image.Image, target_idx: int, base_prob: float) -> str | None:
+    """Grey out one 32x32 patch at a time; highlight patches causing a confidence drop."""
+    arr = np.asarray(img)
+    grid = 7
+    patch = IMAGE_SIZE // grid
+    occluded: list[np.ndarray] = []
+    for r in range(grid):
+        for c in range(grid):
+            copy = arr.copy()
+            copy[r * patch : (r + 1) * patch, c * patch : (c + 1) * patch] = 128
+            occluded.append(copy)
+
+    if DYNAMIC_BATCH:
+        probs_grid = predict_batch(occluded)[:, target_idx]
+    else:
+        probs_grid = np.array([predict_batch([item])[0, target_idx] for item in occluded], dtype=np.float32)
+
+    heat = np.maximum(0.0, base_prob - probs_grid).reshape(grid, grid)
+    if float(heat.max()) < 0.02:
+        return None
+    mask = Image.fromarray((heat / heat.max() * 170).astype(np.uint8)).resize(
+        (IMAGE_SIZE, IMAGE_SIZE), Image.BILINEAR
+    )
+    overlay = Image.composite(Image.new("RGB", (IMAGE_SIZE, IMAGE_SIZE), (255, 0, 0)), img, mask)
+    buf = io.BytesIO()
+    overlay.save(buf, "PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def supported_crops() -> list[str]:
+    return sorted({entry["crop"] for entry in REMEDIES.values()})
+
+
+app = FastAPI(title="Plant Disease Detector", version="2.0.0")
+if (PUBLIC_DIR / "demo").is_dir():
+    app.mount("/demo", StaticFiles(directory=str(PUBLIC_DIR / "demo")), name="demo")
+
+
+@app.get("/")
+def home() -> FileResponse:
+    return FileResponse(PUBLIC_DIR / "index.html")
+
+
+@app.get("/health")
+def health() -> dict:
+    return {
+        "status": "ok",
+        "num_classes": len(CLASS_NAMES),
+        "crops": supported_crops(),
+        "model_path": MODEL_PATH.name,
+        "dynamic_batch": DYNAMIC_BATCH,
+    }
+
+
+@app.get("/classes")
+def list_classes() -> dict:
+    return {
+        "count": len(CLASS_NAMES),
+        "crops": supported_crops(),
+        "classes": [
+            {
+                "label": label,
+                "crop": REMEDIES[label]["crop"],
+                "disease": REMEDIES[label]["disease"],
+                "status": REMEDIES[label]["status"],
+            }
+            for label in CLASS_NAMES
+        ],
+    }
+
+
+UPLOAD_FILE = File(...)
+EXPLAIN_QUERY = Query(True, description="Include base64 occlusion sensitivity heatmap.")
+
+
+@app.post("/predict")
+def predict(
+    file: UploadFile = UPLOAD_FILE,
+    explain: bool = EXPLAIN_QUERY,
+) -> dict:
+    data = file.file.read(MAX_UPLOAD_BYTES + 1)
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(413, "Image is larger than 10 MB.")
+    try:
+        raw_img = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
+        raise HTTPException(400, "That file is not a readable image.")
+
+    img = preprocess_pil(raw_img)
+    if leaf_fraction(img) < MIN_LEAF:
+        return {
+            "ok": False,
+            "reason": "This does not look like a leaf. Take a close photo of one plant leaf filling the frame.",
+        }
+
+    probs = predict_batch([np.asarray(img)])[0]
+    if len(probs) != len(CLASS_NAMES):
+        raise HTTPException(500, "classes.json does not match the model output size.")
+
+    idx = int(probs.argmax())
+    label = CLASS_NAMES[idx]
+    confidence = float(probs[idx])
+    if confidence < MIN_CONF:
+        return {
+            "ok": False,
+            "reason": (
+                f"Low confidence ({confidence * 100:.1f}%). "
+                "Retake the photo in daylight with one clear leaf filling the frame."
+            ),
+            "top3": [
+                {
+                    "label": CLASS_NAMES[int(i)],
+                    "name": REMEDIES[CLASS_NAMES[int(i)]]["name"],
+                    "crop": REMEDIES[CLASS_NAMES[int(i)]]["crop"],
+                    "p": float(probs[int(i)]),
+                }
+                for i in probs.argsort()[::-1][:3]
+            ],
+        }
+
+    remedy = REMEDIES[label]
+    top = [int(i) for i in probs.argsort()[::-1][:3]]
+    heatmap = occlusion_map(img, idx, confidence) if explain else None
+    logger.info("Predicted %s (%.1f%%) explain=%s", label, confidence * 100, explain)
+
+    return {
+        "ok": True,
+        "label": label,
+        "crop": remedy["crop"],
+        "disease": remedy["disease"],
+        "status": remedy["status"],
+        "confidence": confidence,
+        "remedy": remedy,
+        "top3": [
+            {
+                "label": CLASS_NAMES[i],
+                "name": REMEDIES[CLASS_NAMES[i]]["name"],
+                "crop": REMEDIES[CLASS_NAMES[i]]["crop"],
+                "p": float(probs[i]),
+            }
+            for i in top
+        ],
+        "heatmap": heatmap,
+    }
+
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="127.0.0.1", port=8000)

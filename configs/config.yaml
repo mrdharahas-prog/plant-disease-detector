@@ -1,0 +1,26 @@
+# Single source of truth for paths and hyper-parameters.
+project:
+  name: plant-disease-detection
+  seed: 42
+
+paths:
+  raw_dir: data/raw
+  splits_dir: data/splits
+  reports_dir: reports
+  models_dir: models
+
+data:
+  # Sub-folders of data/raw to merge. Each must look like <source>/<class_name>/<images>.
+  # Add Indian-crop datasets here later, e.g. "rice_leaf", "cotton_leaf".
+  sources:
+    - plantvillage
+  allowed_extensions: [".jpg", ".jpeg", ".png", ".bmp", ".webp"]
+  min_image_side: 64          # reject thumbnails / broken crops
+  min_images_per_class: 20    # classes below this are dropped (too few to evaluate)
+  val_ratio: 0.15
+  test_ratio: 0.15
+  image_size: 224             # MobileNetV2 / EfficientNet-B0 native input
+
+train:
+  batch_size: 32              # safe for 4 GB VRAM at 224px with AMP; raise if VRAM allows
+  num_workers: 4              # set 0 if Windows DataLoader workers misbehave

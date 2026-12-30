@@ -1,0 +1,680 @@
+{
+  "Apple___Apple_scab": {
+    "crop": "Apple",
+    "disease": "Apple scab",
+    "name": "Apple — Apple scab",
+    "status": "diseased",
+    "organic": [
+      "Rake and destroy fallen leaves in autumn to reduce overwintering spores.",
+      "Prune the canopy to improve airflow and speed up leaf drying.",
+      "Consider preventive sulfur or copper sprays per organic label guidelines during wet spring weather."
+    ],
+    "chemical": [
+      "Last option: protective fungicide such as captan or mancozeb applied according to local product label and agriculture officer guidance."
+    ],
+    "prevention": [
+      "Plant scab-resistant apple cultivars when establishing new trees.",
+      "Avoid overhead irrigation late in the day.",
+      "Maintain good orchard sanitation and tree spacing."
+    ]
+  },
+  "Apple___Black_rot": {
+    "crop": "Apple",
+    "disease": "Black rot",
+    "name": "Apple — Black rot",
+    "status": "diseased",
+    "organic": [
+      "Prune out dead twigs, cankers, and mummified fruit and destroy them away from the orchard.",
+      "Remove fallen fruit and leaves to lower fungal inoculum.",
+      "Keep trees vigorous with balanced nutrition and proper watering."
+    ],
+    "chemical": [
+      "Last option: consult your local agriculture officer regarding labeled fungicides such as captan or thiophanate-methyl."
+    ],
+    "prevention": [
+      "Avoid bark injuries during mowing or pruning; sanitize tools between cuts.",
+      "Clear nearby wild or neglected dead apple wood.",
+      "Ensure good sunlight penetration and air circulation."
+    ]
+  },
+  "Apple___Cedar_apple_rust": {
+    "crop": "Apple",
+    "disease": "Cedar apple rust",
+    "name": "Apple — Cedar apple rust",
+    "status": "diseased",
+    "organic": [
+      "Remove nearby eastern red cedar or juniper galls in late winter when practical.",
+      "Prune heavily infected shoots and leaves to improve airflow.",
+      "Wettable sulfur sprays may help protect new growth if applied before rain, per label."
+    ],
+    "chemical": [
+      "Last option: protective fungicides (e.g., myclobutanil or mancozeb) only as labeled and advised by your local agriculture officer."
+    ],
+    "prevention": [
+      "Choose rust-resistant apple varieties.",
+      "Avoid planting apples directly downwind of juniper/cedar windbreaks.",
+      "Monitor trees closely from pink bud through early fruit development."
+    ]
+  },
+  "Apple___healthy": {
+    "crop": "Apple",
+    "disease": "Healthy leaf",
+    "name": "Apple — Healthy leaf",
+    "status": "healthy",
+    "organic": [
+      "No treatment needed."
+    ],
+    "chemical": [
+      "Do not spray."
+    ],
+    "prevention": [
+      "Inspect leaves and fruit weekly during wet periods.",
+      "Prune annually for airflow and sunlight.",
+      "Keep orchard floor free of fallen debris."
+    ]
+  },
+  "Blueberry___healthy": {
+    "crop": "Blueberry",
+    "disease": "Healthy leaf",
+    "name": "Blueberry — Healthy leaf",
+    "status": "healthy",
+    "organic": [
+      "No treatment needed."
+    ],
+    "chemical": [
+      "Do not spray."
+    ],
+    "prevention": [
+      "Maintain acidic soil (pH 4.5-5.5) and organic mulch.",
+      "Water at the base and avoid waterlogging.",
+      "Scout weekly for pests and leaf spots."
+    ]
+  },
+  "Cherry_(including_sour)___Powdery_mildew": {
+    "crop": "Cherry",
+    "disease": "Powdery mildew",
+    "name": "Cherry — Powdery mildew",
+    "status": "diseased",
+    "organic": [
+      "Prune dense canopy shoots and water sprouts to improve airflow.",
+      "Spray neem oil or potassium bicarbonate per label instructions on affected foliage.",
+      "Remove and dispose of heavily mildewed shoot tips."
+    ],
+    "chemical": [
+      "Last option: sulfur or a labeled powdery mildew fungicide (check temperature restrictions) with local agriculture officer advice."
+    ],
+    "prevention": [
+      "Avoid excess nitrogen fertilizer that stimulates overly lush, susceptible shoots.",
+      "Space trees properly for sunlight and air movement.",
+      "Water at the base rather than wetting the canopy."
+    ]
+  },
+  "Cherry_(including_sour)___healthy": {
+    "crop": "Cherry",
+    "disease": "Healthy leaf",
+    "name": "Cherry — Healthy leaf",
+    "status": "healthy",
+    "organic": [
+      "No treatment needed."
+    ],
+    "chemical": [
+      "Do not spray."
+    ],
+    "prevention": [
+      "Prune in dry weather for airflow.",
+      "Clear fallen leaves after autumn leaf drop.",
+      "Monitor weekly for mildew or leaf spot."
+    ]
+  },
+  "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": {
+    "crop": "Corn (maize)",
+    "disease": "Gray leaf spot",
+    "name": "Corn (maize) — Gray leaf spot",
+    "status": "diseased",
+    "organic": [
+      "Remove or incorporate infected crop residue after harvest to speed decomposition.",
+      "Reduce canopy humidity through wider spacing where feasible.",
+      "Apply Trichoderma-based soil/residue treatments where locally recommended."
+    ],
+    "chemical": [
+      "Last option: foliar fungicide (e.g., strobilurin/triazole premix) only if disease threatens yield before tasseling, per local agriculture officer."
+    ],
+    "prevention": [
+      "Rotate corn with non-host crops (e.g., soybean or legumes) for 1-2 years.",
+      "Choose resistant or tolerant maize hybrids.",
+      "Avoid excessive irrigation that keeps leaves wet for long periods."
+    ]
+  },
+  "Corn_(maize)___Common_rust_": {
+    "crop": "Corn (maize)",
+    "disease": "Common rust",
+    "name": "Corn (maize) — Common rust",
+    "status": "diseased",
+    "organic": [
+      "Mild infections often do not require treatment; monitor spread before silking.",
+      "Ensure balanced nutrition and good field airflow.",
+      "Remove severely infected volunteer corn plants."
+    ],
+    "chemical": [
+      "Last option: labeled fungicide (such as mancozeb or a triazole/strobilurin) only for severe outbreaks, on your agriculture officer's advice."
+    ],
+    "prevention": [
+      "Grow rust-resistant maize hybrids.",
+      "Plant early in the recommended sowing window.",
+      "Scout fields regularly during cool, humid weather."
+    ]
+  },
+  "Corn_(maize)___Northern_Leaf_Blight": {
+    "crop": "Corn (maize)",
+    "disease": "Northern leaf blight",
+    "name": "Corn (maize) — Northern leaf blight",
+    "status": "diseased",
+    "organic": [
+      "Manage infected residue after harvest to reduce fungal survival.",
+      "Maintain adequate plant spacing for faster leaf drying.",
+      "Remove isolated early-infected leaves in small plots."
+    ],
+    "chemical": [
+      "Last option: consult your local agriculture officer regarding labeled foliar fungicides if lesions reach the ear leaf early."
+    ],
+    "prevention": [
+      "Plant hybrids with strong resistance ratings.",
+      "Rotate out of corn for at least one season.",
+      "Avoid dense sowing and prolonged leaf wetness."
+    ]
+  },
+  "Corn_(maize)___healthy": {
+    "crop": "Corn (maize)",
+    "disease": "Healthy leaf",
+    "name": "Corn (maize) — Healthy leaf",
+    "status": "healthy",
+    "organic": [
+      "No treatment needed."
+    ],
+    "chemical": [
+      "Do not spray."
+    ],
+    "prevention": [
+      "Continue crop rotation and residue management.",
+      "Maintain balanced fertilization and irrigation.",
+      "Scout lower leaves periodically during humid spells."
+    ]
+  },
+  "Grape___Black_rot": {
+    "crop": "Grape",
+    "disease": "Black rot",
+    "name": "Grape — Black rot",
+    "status": "diseased",
+    "organic": [
+      "Prune out and destroy mummified berries, infected leaves, and canes during dormancy.",
+      "Train and thin shoots to keep the canopy open and dry.",
+      "Copper or lime-sulfur dormant sanitation sprays may help per organic label."
+    ],
+    "chemical": [
+      "Last option: protective fungicide (such as mancozeb or captan) following label intervals and local agriculture officer advice."
+    ],
+    "prevention": [
+      "Ensure strong air circulation and sun exposure in the fruiting zone.",
+      "Control weeds under vines to reduce humidity.",
+      "Clear all fallen mummies and debris before spring bud break."
+    ]
+  },
+  "Grape___Esca_(Black_Measles)": {
+    "crop": "Grape",
+    "disease": "Esca (Black Measles)",
+    "name": "Grape — Esca (Black Measles)",
+    "status": "diseased",
+    "organic": [
+      "No spray cures internal wood trunk fungi; remove and destroy dead arms or severely affected vines.",
+      "Prune carefully in dry weather to avoid contaminating healthy wood.",
+      "Protect large pruning wounds with approved wound sealants or Trichoderma products."
+    ],
+    "chemical": [
+      "None recommended as a cure; consult your local agriculture officer for approved trunk-disease management."
+    ],
+    "prevention": [
+      "Disinfect pruning shears between vines.",
+      "Avoid making unnecessarily large pruning wounds during wet weather.",
+      "Use clean, certified planting material and reduce vine water stress."
+    ]
+  },
+  "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)": {
+    "crop": "Grape",
+    "disease": "Leaf blight (Isariopsis leaf spot)",
+    "name": "Grape — Leaf blight (Isariopsis leaf spot)",
+    "status": "diseased",
+    "organic": [
+      "Collect and destroy fallen infected leaves after harvest.",
+      "Prune dense foliage to increase airflow and reduce humidity.",
+      "Copper-based protective spray per organic label may help in wet periods."
+    ],
+    "chemical": [
+      "Last option: mancozeb or copper oxychloride according to local label and agriculture officer recommendation."
+    ],
+    "prevention": [
+      "Avoid overhead irrigation; use drip irrigation at the base.",
+      "Keep vine rows clear of weeds and debris.",
+      "Monitor lower shaded leaves closely during monsoon or humid weather."
+    ]
+  },
+  "Grape___healthy": {
+    "crop": "Grape",
+    "disease": "Healthy leaf",
+    "name": "Grape — Healthy leaf",
+    "status": "healthy",
+    "organic": [
+      "No treatment needed."
+    ],
+    "chemical": [
+      "Do not spray."
+    ],
+    "prevention": [
+      "Maintain an open, well-ventilated canopy.",
+      "Use drip watering and proper vine spacing.",
+      "Sanitize pruning tools regularly."
+    ]
+  },
+  "Orange___Haunglongbing_(Citrus_greening)": {
+    "crop": "Orange (citrus)",
+    "disease": "Huanglongbing (Citrus greening)",
+    "name": "Orange — Huanglongbing (Citrus greening)",
+    "status": "diseased",
+    "organic": [
+      "No spray cures citrus greening; isolate and promptly report suspected trees to your agriculture officer.",
+      "Control the Asian citrus psyllid vector using yellow sticky traps and labeled neem/horticultural oil sprays.",
+      "Remove confirmed infected trees to stop spread to healthy citrus."
+    ],
+    "chemical": [
+      "No chemical cure exists for the bacterium; psyllid insecticide control only on local agriculture officer advice."
+    ],
+    "prevention": [
+      "Always plant certified disease-free nursery saplings.",
+      "Protect young trees under insect-proof netting where feasible.",
+      "Regularly inspect new leaf flushes for psyllids and blotchy yellowing."
+    ]
+  },
+  "Peach___Bacterial_spot": {
+    "crop": "Peach",
+    "disease": "Bacterial spot",
+    "name": "Peach — Bacterial spot",
+    "status": "diseased",
+    "organic": [
+      "Prune affected twigs and thin the canopy to improve airflow.",
+      "Remove fallen infected leaves and fruit.",
+      "Dormant copper applications may help lower overwintering bacteria per label."
+    ],
+    "chemical": [
+      "Last option: labeled copper bactericide/fungicide only as advised by your local agriculture officer (avoid phytotoxicity on tender leaves)."
+    ],
+    "prevention": [
+      "Select bacterial-spot-resistant peach cultivars.",
+      "Avoid high-nitrogen fertilization and overhead watering.",
+      "Plant windbreaks to reduce sand/wind injury that lets bacteria enter."
+    ]
+  },
+  "Peach___healthy": {
+    "crop": "Peach",
+    "disease": "Healthy leaf",
+    "name": "Peach — Healthy leaf",
+    "status": "healthy",
+    "organic": [
+      "No treatment needed."
+    ],
+    "chemical": [
+      "Do not spray."
+    ],
+    "prevention": [
+      "Prune annually for airflow and sunlight.",
+      "Water at the base and mulch around the drip line.",
+      "Inspect leaves weekly for spots or curling."
+    ]
+  },
+  "Pepper,_bell___Bacterial_spot": {
+    "crop": "Bell pepper",
+    "disease": "Bacterial spot",
+    "name": "Bell pepper — Bacterial spot",
+    "status": "diseased",
+    "organic": [
+      "Remove and destroy heavily spotted leaves; avoid composting diseased tissue.",
+      "Spray Pseudomonas fluorescens bio-agent at the label dose.",
+      "Avoid handling plants while foliage is wet."
+    ],
+    "chemical": [
+      "Last option: copper oxychloride 50% WP (or fixed copper) per label dose and local agriculture officer advice."
+    ],
+    "prevention": [
+      "Use certified disease-free seed and healthy transplants.",
+      "Rotate away from pepper and tomato for 2-3 years.",
+      "Use drip/base watering and mulch to reduce soil splash."
+    ]
+  },
+  "Pepper,_bell___healthy": {
+    "crop": "Bell pepper",
+    "disease": "Healthy leaf",
+    "name": "Bell pepper — Healthy leaf",
+    "status": "healthy",
+    "organic": [
+      "No treatment needed."
+    ],
+    "chemical": [
+      "Do not spray."
+    ],
+    "prevention": [
+      "Keep proper spacing and base watering.",
+      "Rotate crops away from solanaceous vegetables.",
+      "Check undersides of leaves weekly."
+    ]
+  },
+  "Potato___Early_blight": {
+    "crop": "Potato",
+    "disease": "Early blight",
+    "name": "Potato — Early blight",
+    "status": "diseased",
+    "organic": [
+      "Remove lower infected leaves and destroy them.",
+      "Spray Pseudomonas fluorescens or Trichoderma viride per label dose.",
+      "Keep plants well-nourished and avoid drought stress."
+    ],
+    "chemical": [
+      "Last option: mancozeb 75% WP, 2 g per litre (per local product label and agriculture officer guidance)."
+    ],
+    "prevention": [
+      "Rotate away from potato, tomato, and brinjal for 2-3 years.",
+      "Use certified seed tubers and remove crop debris after harvest.",
+      "Water at the soil level rather than overhead."
+    ]
+  },
+  "Potato___Late_blight": {
+    "crop": "Potato",
+    "disease": "Late blight",
+    "name": "Potato — Late blight",
+    "status": "diseased",
+    "organic": [
+      "Act fast: late blight spreads rapidly in cool, wet conditions.",
+      "Remove and destroy infected plants or foliage immediately. Do not compost them.",
+      "Ensure good drainage and avoid overhead watering."
+    ],
+    "chemical": [
+      "Metalaxyl 8% + mancozeb 64% WP, 2 g per litre. Consult your agriculture officer early and follow waiting periods."
+    ],
+    "prevention": [
+      "Plant certified blight-free seed tubers and resistant varieties.",
+      "Hill soil well over tubers and clear volunteer potato plants.",
+      "Give wide row spacing for quick drying."
+    ]
+  },
+  "Potato___healthy": {
+    "crop": "Potato",
+    "disease": "Healthy leaf",
+    "name": "Potato — Healthy leaf",
+    "status": "healthy",
+    "organic": [
+      "No treatment needed."
+    ],
+    "chemical": [
+      "Do not spray."
+    ],
+    "prevention": [
+      "Keep soil well-drained and properly hilled.",
+      "Monitor closely during cool, humid weather.",
+      "Practice crop rotation every season."
+    ]
+  },
+  "Raspberry___healthy": {
+    "crop": "Raspberry",
+    "disease": "Healthy leaf",
+    "name": "Raspberry — Healthy leaf",
+    "status": "healthy",
+    "organic": [
+      "No treatment needed."
+    ],
+    "chemical": [
+      "Do not spray."
+    ],
+    "prevention": [
+      "Trellis canes for airflow and remove spent fruiting canes.",
+      "Water at the base to keep foliage dry.",
+      "Keep beds mulched and weed-free."
+    ]
+  },
+  "Soybean___healthy": {
+    "crop": "Soybean",
+    "disease": "Healthy leaf",
+    "name": "Soybean — Healthy leaf",
+    "status": "healthy",
+    "organic": [
+      "No treatment needed."
+    ],
+    "chemical": [
+      "Do not spray."
+    ],
+    "prevention": [
+      "Rotate with cereals such as maize or wheat.",
+      "Maintain good field drainage and recommended spacing.",
+      "Scout leaves regularly for rust, spots, or defoliators."
+    ]
+  },
+  "Squash___Powdery_mildew": {
+    "crop": "Squash",
+    "disease": "Powdery mildew",
+    "name": "Squash — Powdery mildew",
+    "status": "diseased",
+    "organic": [
+      "Remove heavily coated older leaves to slow spread.",
+      "Spray neem oil or potassium bicarbonate per label, focusing on both leaf surfaces.",
+      "Improve airflow by spacing plants and controlling weeds."
+    ],
+    "chemical": [
+      "Last option: labeled sulfur or powdery mildew fungicide on your local agriculture officer's advice."
+    ],
+    "prevention": [
+      "Choose powdery-mildew-resistant squash varieties.",
+      "Water at the soil line in the morning.",
+      "Plant in full sun and clear crop debris after harvest."
+    ]
+  },
+  "Strawberry___Leaf_scorch": {
+    "crop": "Strawberry",
+    "disease": "Leaf scorch",
+    "name": "Strawberry — Leaf scorch",
+    "status": "diseased",
+    "organic": [
+      "Remove and destroy scorched outer leaves and old renovation debris.",
+      "Ensure good bed airflow and avoid crowding plants.",
+      "Avoid overhead watering, especially in the evening."
+    ],
+    "chemical": [
+      "Last option: protective fungicide (such as captan or copper) per label and local agriculture officer guidance."
+    ],
+    "prevention": [
+      "Start beds with certified disease-free crowns and resistant varieties.",
+      "Apply clean straw mulch to reduce soil splash.",
+      "Rotate strawberry beds every few years."
+    ]
+  },
+  "Strawberry___healthy": {
+    "crop": "Strawberry",
+    "disease": "Healthy leaf",
+    "name": "Strawberry — Healthy leaf",
+    "status": "healthy",
+    "organic": [
+      "No treatment needed."
+    ],
+    "chemical": [
+      "Do not spray."
+    ],
+    "prevention": [
+      "Use drip irrigation and straw mulch.",
+      "Keep rows thinned for airflow.",
+      "Remove aged or damaged leaves promptly."
+    ]
+  },
+  "Tomato___Bacterial_spot": {
+    "crop": "Tomato",
+    "disease": "Bacterial spot",
+    "name": "Tomato — Bacterial spot",
+    "status": "diseased",
+    "organic": [
+      "Remove and destroy badly spotted leaves.",
+      "Spray Pseudomonas fluorescens at the label dose."
+    ],
+    "chemical": [
+      "Last option: copper oxychloride 50% WP, 2.5 g per litre."
+    ],
+    "prevention": [
+      "Use healthy seed and seedlings.",
+      "Water at the base, not over the leaves.",
+      "Do not work in the field while plants are wet."
+    ]
+  },
+  "Tomato___Early_blight": {
+    "crop": "Tomato",
+    "disease": "Early blight",
+    "name": "Tomato — Early blight",
+    "status": "diseased",
+    "organic": [
+      "Remove the lower infected leaves and destroy them.",
+      "Spray Pseudomonas fluorescens at the label dose."
+    ],
+    "chemical": [
+      "Last option: mancozeb 75% WP, 2 g per litre."
+    ],
+    "prevention": [
+      "Rotate away from tomato, potato and brinjal.",
+      "Stake plants and mulch to stop soil splash."
+    ]
+  },
+  "Tomato___Late_blight": {
+    "crop": "Tomato",
+    "disease": "Late blight",
+    "name": "Tomato — Late blight",
+    "status": "diseased",
+    "organic": [
+      "Act fast: this spreads quickly in cool, wet weather.",
+      "Remove and destroy infected plants or leaves. Do not compost them."
+    ],
+    "chemical": [
+      "Metalaxyl 8% + mancozeb 64% WP, 2 g per litre. Consult your agriculture officer early."
+    ],
+    "prevention": [
+      "Give wide spacing and good drainage.",
+      "Avoid overhead watering."
+    ]
+  },
+  "Tomato___Leaf_Mold": {
+    "crop": "Tomato",
+    "disease": "Leaf mould",
+    "name": "Tomato — Leaf mould",
+    "status": "diseased",
+    "organic": [
+      "Remove infected leaves.",
+      "Improve air flow and reduce humidity."
+    ],
+    "chemical": [
+      "Last option: mancozeb 75% WP, 2 g per litre."
+    ],
+    "prevention": [
+      "Do not crowd plants.",
+      "Water in the morning."
+    ]
+  },
+  "Tomato___Septoria_leaf_spot": {
+    "crop": "Tomato",
+    "disease": "Septoria leaf spot",
+    "name": "Tomato — Septoria leaf spot",
+    "status": "diseased",
+    "organic": [
+      "Remove spotted lower leaves and destroy them."
+    ],
+    "chemical": [
+      "Last option: mancozeb 75% WP, 2 g per litre."
+    ],
+    "prevention": [
+      "Mulch, rotate crops and clear old crop debris."
+    ]
+  },
+  "Tomato___Spider_mites Two-spotted_spider_mite": {
+    "crop": "Tomato",
+    "disease": "Two-spotted spider mite",
+    "name": "Tomato — Two-spotted spider mite",
+    "status": "diseased",
+    "organic": [
+      "Spray water hard on the underside of leaves.",
+      "Spray neem oil, 30 ml per litre with a little soap."
+    ],
+    "chemical": [
+      "Use a miticide only on your agriculture officer's advice."
+    ],
+    "prevention": [
+      "Avoid water stress and dust.",
+      "Check leaf undersides weekly."
+    ]
+  },
+  "Tomato___Target_Spot": {
+    "crop": "Tomato",
+    "disease": "Target spot",
+    "name": "Tomato — Target spot",
+    "status": "diseased",
+    "organic": [
+      "Remove infected leaves.",
+      "Improve air flow."
+    ],
+    "chemical": [
+      "Last option: mancozeb 75% WP, 2 g per litre."
+    ],
+    "prevention": [
+      "Rotate crops and clear debris."
+    ]
+  },
+  "Tomato___Tomato_Yellow_Leaf_Curl_Virus": {
+    "crop": "Tomato",
+    "disease": "Yellow leaf curl virus",
+    "name": "Tomato — Yellow leaf curl virus",
+    "status": "diseased",
+    "organic": [
+      "No spray cures a virus. Pull out and destroy infected plants.",
+      "Control whitefly: yellow sticky traps and neem oil spray."
+    ],
+    "chemical": [
+      "Whitefly insecticide only on your agriculture officer's advice."
+    ],
+    "prevention": [
+      "Raise seedlings under insect-proof net.",
+      "Grow resistant hybrids.",
+      "Plant maize or sorghum as a border."
+    ]
+  },
+  "Tomato___Tomato_mosaic_virus": {
+    "crop": "Tomato",
+    "disease": "Tomato mosaic virus",
+    "name": "Tomato — Tomato mosaic virus",
+    "status": "diseased",
+    "organic": [
+      "No spray cures a virus. Remove infected plants.",
+      "Wash hands and tools with soap."
+    ],
+    "chemical": [
+      "None."
+    ],
+    "prevention": [
+      "Use certified seed.",
+      "Do not handle tobacco before touching plants."
+    ]
+  },
+  "Tomato___healthy": {
+    "crop": "Tomato",
+    "disease": "Healthy leaf",
+    "name": "Tomato — Healthy leaf",
+    "status": "healthy",
+    "organic": [
+      "No treatment needed."
+    ],
+    "chemical": [
+      "Do not spray."
+    ],
+    "prevention": [
+      "Check leaves weekly.",
+      "Keep spacing, mulch and base watering."
+    ]
+  }
+}

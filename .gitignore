@@ -1,0 +1,70 @@
+# ===================== Python =====================
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ===================== Secrets ====================
+.env
+.env.*
+!.env.example
+
+# ===================== Data =======================
+# Datasets are large and licensed separately -- never commit them.
+data/raw/*
+!data/raw/.gitkeep
+data/external/*
+!data/external/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+# data/splits/*.csv IS committed: fixed splits = reproducible evaluation.
+
+# ===================== Models =====================
+models/checkpoints/*
+!models/checkpoints/.gitkeep
+models/exported/*
+!models/exported/.gitkeep
+!models/exported/classes.json
+!models/exported/model.onnx
+*.pt
+*.pth
+*.ckpt
+
+# ===================== Experiment tracking =========
+runs/
+mlruns/
+wandb/
+lightning_logs/
+logs/*
+!logs/.gitkeep
+*.log
+
+# ===================== Backend ====================
+# The SQLite DB is rebuilt from backend/knowledge_base/*.json
+*.sqlite
+*.sqlite3
+*.db
+uploads/
+
+# ===================== Frontend ===================
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+npm-debug.log*
+
+# ===================== OS / IDE ===================
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json

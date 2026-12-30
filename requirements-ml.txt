@@ -1,0 +1,33 @@
+# =====================================================================
+# Full ML training, evaluation, and development dependencies.
+# Python 3.11 recommended (3.10-3.13 supported).
+#
+# STEP 1 (for GPU training): install CUDA PyTorch separately from:
+#   https://pytorch.org/get-started/locally/
+# STEP 2: pip install -r requirements-ml.txt
+# =====================================================================
+
+-r requirements.txt
+
+# --- Data & config ---
+pandas>=2.1
+pyyaml>=6.0
+tqdm>=4.66
+pydantic-settings>=2.2
+
+# --- Computer vision / augmentation ---
+opencv-python-headless>=4.9
+albumentations>=2.0,<3
+
+# --- Evaluation & plots ---
+scikit-learn>=1.4
+matplotlib>=3.8
+seaborn>=0.13
+
+# --- ONNX verification ---
+onnx>=1.16
+
+# --- Testing / code quality ---
+pytest>=8.0
+httpx>=0.27
+ruff>=0.4
