@@ -358,6 +358,15 @@ body{
 .hist li:last-child{border-bottom:none}
 .hist .hist-right{font-size:.8rem;color:var(--muted);font-weight:600;white-space:nowrap}
 
+.topbar-brand{display:flex;align-items:center;gap:14px}
+.brand-logo{
+  width:52px;height:52px;border-radius:16px;flex:none;box-shadow:0 6px 18px rgba(17,17,19,.07);display:block;
+}
+.footer-brand{
+  display:inline-flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:10px;
+}
+.footer-brand img{width:38px;height:38px;border-radius:11px;display:block;box-shadow:0 4px 12px rgba(17,17,19,.06)}
+.footer-brand strong{font-size:.95rem;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
 footer{
   margin-top:30px;padding:0 8px;text-align:center;color:var(--muted);font-size:.82rem;
 }
@@ -366,10 +375,13 @@ footer{
 <body>
 <div class="wrap">
   <header class="topbar">
-    <div>
-      <p class="kicker">Plant Health</p>
-      <h1>Plant Disease Detector</h1>
-      <p class="subtitle">AI-powered leaf disease diagnosis &amp; remedy portal</p>
+    <div class="topbar-brand">
+      <img src="/favicon.svg" alt="Plant Disease Detector logo" class="brand-logo">
+      <div>
+        <p class="kicker">Plant Health</p>
+        <h1>Plant Disease Detector</h1>
+        <p class="subtitle">AI-powered leaf disease diagnosis &amp; remedy portal</p>
+      </div>
     </div>
     <div class="status-row">
       <span class="pill"><span class="dot" id="statusDot"></span><span id="statusText">Checking API...</span></span>
@@ -513,7 +525,11 @@ footer{
   </section>
 
   <footer>
-    This is a work by AI which can make mistakes so please consult your local agriculture officer for more accurate results.
+    <div class="footer-brand">
+      <img src="/favicon.svg" alt="Plant Disease Detector logo">
+      <strong>Plant Disease Detector</strong>
+    </div>
+    <div>This is a work by AI which can make mistakes so please consult your local agriculture officer for more accurate results.</div>
   </footer>
 </div>
 
