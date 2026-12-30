@@ -255,15 +255,36 @@ body{
 }
 .closest{font-size:.82rem;color:var(--muted);margin:10px 0 0}
 
-/* ---- Stats Row ---- */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
+/* ---- Collapsible Model Capability Block ---- */
+.cap-card{margin-top:20px;padding:0;overflow:hidden}
+.cap-toggle{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:16px 20px;border:none;background:none;color:var(--ink);cursor:pointer;text-align:left;
+  font:inherit;
+}
+.cap-left{display:flex;align-items:center;gap:12px}
+.cap-icon{
+  width:38px;height:38px;border-radius:12px;background:var(--surface-alt);
+  border:1px solid var(--line);display:grid;place-items:center;color:var(--ink);flex:none;
+}
+.cap-icon svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.cap-title{display:block;font-size:1rem;font-weight:800;letter-spacing:-.02em}
+.cap-sub{display:block;font-size:.78rem;color:var(--muted);font-weight:500}
+.cap-chev{
+  width:34px;height:34px;border-radius:999px;border:1px solid var(--line);
+  display:grid;place-items:center;color:var(--ink);transition:transform .2s ease;flex:none;
+}
+.cap-chev svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.cap-toggle[aria-expanded="true"] .cap-chev{transform:rotate(180deg)}
+.cap-panel{padding:0 18px 18px;border-top:1px solid var(--line-soft)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
 @media (max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}}
 .stat{
-  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);
-  padding:16px 18px;box-shadow:var(--shadow);
+  background:var(--surface-alt);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px;
 }
-.stat .v{font-size:1.55rem;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
-.stat .k{font-size:.76rem;color:var(--muted);font-weight:600;margin-top:2px}
+.stat .v{font-size:1.45rem;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+.stat .k{font-size:.75rem;color:var(--muted);font-weight:600;margin-top:2px}
 
 /* ---- Info & Crop Browser ---- */
 .section{margin-top:20px}
@@ -416,11 +437,29 @@ footer{
     </section>
   </main>
 
-  <section class="stats" aria-label="Model evaluation summary">
-    <div class="stat"><div class="v">95.93%</div><div class="k">Multi-Part Test Accuracy</div></div>
-    <div class="stat"><div class="v">99.53%</div><div class="k">Plant-Part &amp; Soil Gate</div></div>
-    <div class="stat"><div class="v">0.9008</div><div class="k">Macro F1 (87 classes)</div></div>
-    <div class="stat"><div class="v">3,635</div><div class="k">Held-Out Test Images</div></div>
+  <section class="ios-card cap-card" aria-label="Model capability">
+    <button id="capToggle" class="cap-toggle" type="button" aria-expanded="false" aria-controls="capPanel">
+      <span class="cap-left">
+        <span class="cap-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </span>
+        <span>
+          <span class="cap-title">Model Capability</span>
+          <span class="cap-sub">Tap to view accuracy, gate score &amp; evaluation metrics</span>
+        </span>
+      </span>
+      <span class="cap-chev" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+      </span>
+    </button>
+    <div id="capPanel" class="cap-panel" hidden>
+      <div class="stats">
+        <div class="stat"><div class="v">95.93%</div><div class="k">Multi-Part Test Accuracy</div></div>
+        <div class="stat"><div class="v">99.53%</div><div class="k">Plant-Part &amp; Soil Gate</div></div>
+        <div class="stat"><div class="v">0.9008</div><div class="k">Macro F1 (87 classes)</div></div>
+        <div class="stat"><div class="v">3,635</div><div class="k">Held-Out Test Images</div></div>
+      </div>
+    </div>
   </section>
 
   <section class="ios-card section" aria-labelledby="how-heading">
@@ -671,6 +710,12 @@ async function scan(file){
 
 $('file').onchange=e=>{scan(e.target.files[0]);e.target.value=''};
 $('clearHist').onclick=()=>{try{localStorage.removeItem('pdd_hist')}catch{}renderHistory()};
+$('capToggle').onclick=()=>{
+  const btn=$('capToggle'),panel=$('capPanel');
+  const open=panel.hidden;
+  panel.hidden=!open;
+  btn.setAttribute('aria-expanded',String(open));
+};
 const drop=$('drop');
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')};
 drop.ondragleave=()=>drop.classList.remove('drag');
