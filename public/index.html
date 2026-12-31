@@ -17,18 +17,15 @@
   --line-soft:#eff0f3;
   --ink:#111113;
   --muted:#737680;
-  --muted-light:#9ca0aa;
   --pill-black:#111113;
   --ok-bg:#e8f8ee;
   --ok-ink:#147a3f;
   --bad-bg:#fdecec;
   --bad-ink:#c02626;
   --warn-bg:#fff8e6;
-  --warn-line:#f0b429;
   --warn-ink:#7a5200;
   --radius-xl:30px;
   --radius-lg:24px;
-  --radius-md:18px;
   --shadow:0 12px 36px rgba(17,17,19,.05), 0 1px 2px rgba(17,17,19,.04);
   --shadow-float:0 8px 20px rgba(17,17,19,.10);
 }
@@ -44,20 +41,32 @@ body{
 }
 .wrap{max-width:1120px;margin:0 auto;padding:24px 18px 52px}
 
-/* ---- Minimal iOS Header ---- */
 .topbar{
   display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;
   margin-bottom:24px;padding:6px 4px;
+}
+.topbar-brand{display:flex;align-items:center;gap:14px}
+.brand-logo{
+  width:52px;height:52px;border-radius:16px;flex:none;box-shadow:0 6px 18px rgba(17,17,19,.07);display:block;
 }
 .kicker{
   margin:0 0 2px;font-size:.74rem;font-weight:600;letter-spacing:.06em;
   text-transform:uppercase;color:var(--muted);
 }
 .topbar h1{
-  margin:0;font-size:clamp(1.7rem,3vw,2.25rem);font-weight:800;letter-spacing:-.035em;line-height:1.08;
+  margin:0;font-size:clamp(1.65rem,3vw,2.2rem);font-weight:800;letter-spacing:-.035em;line-height:1.08;
 }
-.subtitle{margin:6px 0 0;color:var(--muted);font-size:.94rem;font-weight:450}
+.subtitle{margin:5px 0 0;color:var(--muted);font-size:.94rem;font-weight:450}
 .status-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.lang-switch{
+  display:inline-flex;padding:3px;border-radius:999px;background:var(--surface);
+  border:1px solid var(--line);gap:2px;
+}
+.lang-btn{
+  border:none;background:none;color:var(--muted);font-size:.74rem;font-weight:700;
+  padding:5px 10px;border-radius:999px;cursor:pointer;
+}
+.lang-btn.on{background:var(--pill-black);color:#fff}
 .pill{
   display:inline-flex;align-items:center;gap:7px;
   padding:8px 14px;border-radius:999px;font-size:.8rem;font-weight:600;
@@ -68,11 +77,9 @@ body{
 .dot{width:8px;height:8px;border-radius:50%;background:#18a957}
 .dot.off{background:#dc2626}
 
-/* ---- Main iOS Grid ---- */
 .grid{display:grid;grid-template-columns:1fr 1.15fr;gap:20px;align-items:start}
 @media (max-width:860px){.grid{grid-template-columns:1fr}}
 
-/* ---- Pure White iOS Cards ---- */
 .ios-card{
   background:var(--surface);
   border:1px solid var(--line);
@@ -81,28 +88,20 @@ body{
   box-shadow:var(--shadow);
 }
 
-/* ---- Signature Ribbed / Fluted Gradient Textures (inspired by iOS mockup) ---- */
 .fluted{
   position:relative;overflow:hidden;border-radius:var(--radius-lg);
   padding:24px 22px 22px;color:#fff;isolation:isolate;
 }
-.fluted::before{
-  content:"";position:absolute;inset:0;z-index:-2;
-}
+.fluted::before{content:"";position:absolute;inset:0;z-index:-2}
 .fluted::after{
   content:"";position:absolute;inset:0;z-index:-1;
-  background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(255,255,255,.17) 0px,
-      rgba(255,255,255,.17) 1px,
-      rgba(17,17,19,.05) 1px,
-      rgba(17,17,19,.05) 2px,
-      transparent 2px,
-      transparent 4px
-    );
-  mix-blend-mode:overlay;
-  opacity:.85;
+  background:repeating-linear-gradient(
+    90deg,
+    rgba(255,255,255,.17) 0px,rgba(255,255,255,.17) 1px,
+    rgba(17,17,19,.05) 1px,rgba(17,17,19,.05) 2px,
+    transparent 2px,transparent 4px
+  );
+  mix-blend-mode:overlay;opacity:.85;
 }
 .fluted-blue::before{
   background:
@@ -119,38 +118,28 @@ body{
     linear-gradient(135deg,#cfa554 0%,#b474d6 50%,#7f92f2 100%);
 }
 
-/* ---- Scan Hero Card (Left) ---- */
 .hero-title{
-  margin:0;font-size:clamp(1.65rem,2.6vw,2rem);font-weight:800;letter-spacing:-.035em;
-  line-height:1.08;text-shadow:0 2px 14px rgba(0,0,0,.14);
+  margin:0;font-size:clamp(1.6rem,2.5vw,1.95rem);font-weight:800;letter-spacing:-.035em;
+  line-height:1.12;text-shadow:0 2px 14px rgba(0,0,0,.14);
 }
-.hero-meta{
-  display:flex;align-items:center;gap:14px;margin-top:20px;
-}
-/* Vertical capsule meter (matching 8/10 & 2/4 pills in snapshot) */
+.hero-meta{display:flex;align-items:center;gap:14px;margin-top:20px}
 .v-meter{
   width:18px;height:52px;border-radius:999px;
   border:1.5px solid rgba(255,255,255,.78);
   background:rgba(255,255,255,.16);
   display:flex;align-items:flex-end;overflow:hidden;flex:none;
 }
-.v-meter>div{
-  width:100%;background:#fff;border-radius:999px;transition:height .4s ease;
-}
+.v-meter>div{width:100%;background:#fff;border-radius:999px;transition:height .4s ease}
 .hero-stat strong{display:block;font-size:1.35rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .hero-stat span{font-size:.82rem;opacity:.92}
-.hero-actions{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;
-}
-.drop-trigger{
-  cursor:pointer;display:block;border-radius:var(--radius-lg);transition:transform .16s ease;
-}
+.hero-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
+.drop-trigger{cursor:pointer;display:block;border-radius:var(--radius-lg);transition:transform .16s ease}
 .drop-trigger:hover{transform:translateY(-2px)}
 .drop-trigger.drag{outline:3px dashed #111113;outline-offset:4px}
 .icon-circle{
   width:46px;height:46px;border-radius:999px;
   display:grid;place-items:center;cursor:pointer;border:1px solid var(--line);
-  background:var(--surface);color:var(--ink);flex:none;transition:transform .14s ease,background .14s ease;
+  background:var(--surface);color:var(--ink);flex:none;transition:transform .14s ease;
 }
 .icon-circle:hover{transform:scale(1.04)}
 .icon-circle.glass{
@@ -162,14 +151,8 @@ body{
 }
 .icon-circle svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
 
-.controls-row{
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
-  padding:14px 4px 6px;
-}
-.ios-toggle{
-  display:inline-flex;align-items:center;gap:9px;font-size:.86rem;font-weight:600;
-  color:var(--ink);cursor:pointer;
-}
+.controls-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:14px 4px 6px}
+.ios-toggle{display:inline-flex;align-items:center;gap:9px;font-size:.86rem;font-weight:600;color:var(--ink);cursor:pointer}
 .ios-toggle input{
   appearance:none;width:42px;height:25px;border-radius:999px;background:#d8dce2;
   position:relative;cursor:pointer;transition:background .18s ease;flex:none;margin:0;
@@ -194,9 +177,8 @@ body{
 }
 .sample-btn:hover{border-color:var(--ink);transform:translateY(-2px)}
 .sample-btn img{width:100%;height:70px;object-fit:cover;display:block}
-.sample-btn span{display:block;padding:6px 8px;font-size:.75rem;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sample-btn span{display:block;padding:6px 8px;font-size:.74rem;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* ---- Diagnosis Panel (Right) ---- */
 .diag-card{padding:0;overflow:hidden}
 .diag-hero{border-radius:0;min-height:168px;display:flex;flex-direction:column;justify-content:space-between}
 .diag-hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
@@ -211,9 +193,7 @@ body{
 .diag-body{padding:18px 20px 20px}
 .pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
 .pics.single img{max-height:280px;aspect-ratio:auto}
-.pic-box{
-  margin:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--surface-alt);
-}
+.pic-box{margin:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--surface-alt)}
 .pic-box img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
 .pic-box figcaption{padding:7px 10px;font-size:.75rem;font-weight:500;color:var(--muted);text-align:center}
 
@@ -232,16 +212,14 @@ body{
 .mini-bar{height:7px;background:var(--surface-alt);border:1px solid var(--line-soft);border-radius:999px;overflow:hidden}
 .mini-bar>div{height:100%;background:var(--ink);border-radius:999px}
 
-/* iOS pill tabs (Today / Tomorrow style) */
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .tab{
-  padding:8px 18px;border:1px solid var(--line);border-radius:999px;
-  background:var(--surface);color:var(--ink);font-size:.84rem;font-weight:650;cursor:pointer;
+  padding:8px 16px;border:1px solid var(--line);border-radius:999px;
+  background:var(--surface);color:var(--ink);font-size:.82rem;font-weight:650;cursor:pointer;
   transition:background .15s ease,color .15s ease,border-color .15s ease;
 }
 .tab.on{background:var(--pill-black);border-color:var(--pill-black);color:#fff}
 
-/* iOS checklist rows with hairline dividers */
 .ios-list{list-style:none;padding:0;margin:0 0 16px}
 .ios-list li{
   display:flex;align-items:flex-start;gap:12px;
@@ -260,14 +238,13 @@ body{
 }
 .closest{font-size:.82rem;color:var(--muted);margin:10px 0 0}
 .retry-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
 .photo-tray{
   display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;
   padding:10px 12px;border:1px solid var(--line);border-radius:18px;background:var(--surface-alt);
 }
 .tray-label{font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-right:4px}
-.tray-item{
-  position:relative;width:46px;height:46px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff;flex:none;
-}
+.tray-item{position:relative;width:46px;height:46px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff;flex:none}
 .tray-item img{width:100%;height:100%;object-fit:cover;display:block}
 .tray-rm{
   position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;
@@ -282,12 +259,26 @@ body{
 .compare-list li{display:flex;justify-content:space-between;gap:10px;color:var(--ink)}
 .compare-list li span:last-child{color:var(--muted);font-weight:600;white-space:nowrap}
 
-/* ---- Collapsible Model Capability Block ---- */
+/* Post-test review feedback card */
+.review-box{
+  margin-top:14px;padding:13px 14px;border:1px solid var(--line);
+  border-radius:18px;background:var(--surface-alt);
+}
+.review-q{margin:0 0 10px;font-size:.86rem;font-weight:700;color:var(--ink)}
+.review-btns{display:flex;flex-wrap:wrap;gap:8px}
+.review-form{margin-top:12px;display:grid;gap:8px}
+.review-types{display:flex;flex-wrap:wrap;gap:6px}
+.review-note{
+  width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--line);
+  background:#fff;color:var(--ink);font:inherit;font-size:.84rem;
+}
+.review-done{margin:0;font-size:.84rem;font-weight:650;color:var(--ok-ink)}
+
+/* Collapsible Model Capability & Sensor Cards */
 .cap-card{margin-top:20px;padding:0;overflow:hidden}
 .cap-toggle{
   width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:16px 20px;border:none;background:none;color:var(--ink);cursor:pointer;text-align:left;
-  font:inherit;
+  padding:16px 20px;border:none;background:none;color:var(--ink);cursor:pointer;text-align:left;font:inherit;
 }
 .cap-left{display:flex;align-items:center;gap:12px}
 .cap-icon{
@@ -304,16 +295,14 @@ body{
 .cap-chev svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .cap-toggle[aria-expanded="true"] .cap-chev{transform:rotate(180deg)}
 .cap-panel{padding:0 18px 18px;border-top:1px solid var(--line-soft)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
-@media (max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}}
-.stat{
-  background:var(--surface-alt);border:1px solid var(--line);border-radius:18px;
-  padding:14px 16px;
-}
-.stat .v{font-size:1.45rem;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
-.stat .k{font-size:.75rem;color:var(--muted);font-weight:600;margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+@media (max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--surface-alt);border:1px solid var(--line);border-radius:18px;padding:13px 14px}
+.stat.live-stat{border-color:#111113;background:#fff}
+.stat .v{font-size:1.32rem;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+.stat .k{font-size:.72rem;color:var(--muted);font-weight:600;margin-top:2px}
+.rev-log-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;flex-wrap:wrap}
 
-/* ---- Info & Crop Browser ---- */
 .section{margin-top:20px}
 .section h2{margin:0 0 12px;font-size:1.12rem;font-weight:800;letter-spacing:-.02em}
 .steps-list{list-style:none;padding:0;margin:0 0 16px}
@@ -333,10 +322,7 @@ body{
 .chip:hover{border-color:var(--ink)}
 .chip.on{background:var(--pill-black);border-color:var(--pill-black);color:#fff}
 
-.crop-detail{
-  margin-top:14px;padding:14px 16px;border:1px solid var(--line);
-  border-radius:20px;background:var(--surface-alt);
-}
+.crop-detail{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:20px;background:var(--surface-alt)}
 .crop-detail-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px}
 .crop-detail-head strong{font-size:1rem;font-weight:800;letter-spacing:-.02em}
 .crop-detail-head span{font-size:.78rem;color:var(--muted);font-weight:600}
@@ -347,37 +333,9 @@ body{
 }
 .crop-diseases li:last-child{border-bottom:none}
 .mini-badge{padding:3px 9px;border-radius:999px;font-size:.7rem;font-weight:700}
-.mini-badge.healthy{background:var(--ok-bg);color:var(--ok)}
-.mini-badge.diseased{background:var(--bad-bg);color:var(--bad)}
+.mini-badge.healthy{background:var(--ok-bg);color:var(--ok-ink)}
+.mini-badge.diseased{background:var(--bad-bg);color:var(--bad-ink)}
 
-/* ---- Scan History ---- */
-.hist-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
-.hist{list-style:none;padding:0;margin:0}
-.hist li{
-  display:flex;justify-content:space-between;align-items:center;gap:12px;
-  padding:11px 2px;border-bottom:1px solid var(--line-soft);font-size:.88rem;
-}
-.hist li:last-child{border-bottom:none}
-.hist .hist-right{font-size:.8rem;color:var(--muted);font-weight:600;white-space:nowrap}
-
-.topbar-brand{display:flex;align-items:center;gap:14px}
-.brand-logo{
-  width:52px;height:52px;border-radius:16px;flex:none;box-shadow:0 6px 18px rgba(17,17,19,.07);display:block;
-}
-.footer-brand{
-  display:inline-flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:10px;
-}
-.footer-brand img{width:38px;height:38px;border-radius:11px;display:block;box-shadow:0 4px 12px rgba(17,17,19,.06)}
-.footer-brand strong{font-size:.95rem;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
-.lang-switch{
-  display:inline-flex;padding:3px;border-radius:999px;background:var(--surface);
-  border:1px solid var(--line);gap:2px;
-}
-.lang-btn{
-  border:none;background:none;color:var(--muted);font-size:.74rem;font-weight:700;
-  padding:5px 10px;border-radius:999px;cursor:pointer;
-}
-.lang-btn.on{background:var(--pill-black);color:#fff}
 .sensor-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 @media (max-width:600px){.sensor-grid{grid-template-columns:1fr}}
 .sensor-field label{display:block;font-size:.76rem;font-weight:700;color:var(--muted);margin-bottom:4px}
@@ -391,15 +349,27 @@ body{
 }
 .sensor-out strong{font-size:1.35rem;font-weight:800;letter-spacing:-.02em}
 .sensor-note{margin:10px 0 0;font-size:.82rem;color:var(--muted)}
+
+.hist-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.hist{list-style:none;padding:0;margin:0}
+.hist li{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:11px 2px;border-bottom:1px solid var(--line-soft);font-size:.88rem;
+}
+.hist li:last-child{border-bottom:none}
+.hist .hist-right{font-size:.8rem;color:var(--muted);font-weight:600;white-space:nowrap}
+
+.footer-brand{display:inline-flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:10px}
+.footer-brand img{width:38px;height:38px;border-radius:11px;display:block;box-shadow:0 4px 12px rgba(17,17,19,.06)}
+.footer-brand strong{font-size:.95rem;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+footer{margin-top:30px;padding:0 8px;text-align:center;color:var(--muted);font-size:.82rem}
+
 @media print{
   body{background:#fff}
-  .topbar .status-row,.drop-trigger,.controls-row,.samples,.section-kicker,.retry-actions,.cap-card,.section,#histSection,.no-print{display:none!important}
+  .topbar .status-row,.drop-trigger,.controls-row,.samples,.section-kicker,.retry-actions,.review-box,.cap-card,.section,#histSection,.no-print{display:none!important}
   .grid{grid-template-columns:1fr}
   .ios-card{box-shadow:none;border:1px solid #ddd}
   .fluted::after{display:none}
-}
-footer{
-  margin-top:30px;padding:0 8px;text-align:center;color:var(--muted);font-size:.82rem;
 }
 </style>
 </head>
@@ -409,8 +379,8 @@ footer{
     <div class="topbar-brand">
       <img src="/favicon.svg" alt="Plant Disease Detector logo" class="brand-logo">
       <div>
-        <p class="kicker">Plant Health</p>
-        <h1>Plant Disease Detector</h1>
+        <p class="kicker" id="kickerHealth">Plant Health</p>
+        <h1 id="appTitle">Plant Disease Detector</h1>
         <p class="subtitle" id="appSubtitle">AI-powered leaf disease diagnosis &amp; remedy portal</p>
       </div>
     </div>
@@ -426,24 +396,23 @@ footer{
   </header>
 
   <main class="grid">
-    <!-- Left Card: Blue fluted iOS scan hero + quick samples -->
     <section class="ios-card">
       <label id="drop" class="drop-trigger" aria-label="Upload or capture a plant photo">
         <input id="file" type="file" accept="image/*" capture="environment" hidden>
         <div class="fluted fluted-blue">
-          <h2 class="hero-title">Scan a<br>Plant Photo</h2>
+          <h2 class="hero-title" id="scanHeroTitle">Scan a<br>Plant Photo</h2>
           <div class="hero-meta">
             <div class="v-meter" aria-hidden="true"><div style="height:82%"></div></div>
             <div class="hero-stat">
               <strong id="heroClasses">66</strong>
-              <span>classes across leaf, stem, root &amp; fruit</span>
+              <span id="heroClassesLabel">classes across leaf, stem, root &amp; fruit</span>
             </div>
           </div>
           <div class="hero-actions">
-            <span class="icon-circle glass" aria-hidden="true" title="Camera / Photo">
+            <span class="icon-circle glass" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
             </span>
-            <span class="icon-circle white-fab" aria-hidden="true" title="Add photo">
+            <span class="icon-circle white-fab" aria-hidden="true">
               <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             </span>
           </div>
@@ -451,34 +420,33 @@ footer{
       </label>
 
       <div class="controls-row">
-        <label class="ios-toggle"><input id="explain" type="checkbox" checked> Heatmap overlay</label>
+        <label class="ios-toggle"><input id="explain" type="checkbox" checked><span id="heatmapLabel">Heatmap overlay</span></label>
         <span id="fileInfo" class="file-meta">Tap + or drop a photo</span>
       </div>
 
-      <p class="section-kicker">Quick test samples &mdash; crops, parts &amp; soil</p>
+      <p class="section-kicker" id="samplesKicker">Quick test samples &mdash; crops, parts &amp; soil</p>
       <div class="samples">
-        <button class="sample-btn" type="button" data-src="/demo/apple_scab_field.jpg">
+        <button class="sample-btn" type="button" data-src="/demo/apple_scab_field.jpg" data-sample="apple">
           <img src="/demo/apple_scab_field.jpg" alt="Outdoor apple leaf with scab"><span>Apple Leaf</span>
         </button>
-        <button class="sample-btn" type="button" data-src="/demo/corn_rust_field.jpg">
+        <button class="sample-btn" type="button" data-src="/demo/corn_rust_field.jpg" data-sample="corn">
           <img src="/demo/corn_rust_field.jpg" alt="Outdoor corn leaf with rust"><span>Corn Leaf</span>
         </button>
-        <button class="sample-btn" type="button" data-src="/demo/tomato_fruit_rot.jpg">
+        <button class="sample-btn" type="button" data-src="/demo/tomato_fruit_rot.jpg" data-sample="fruit">
           <img src="/demo/tomato_fruit_rot.jpg" alt="Tomato fruits with blossom-end rot"><span>Tomato Fruit</span>
         </button>
-        <button class="sample-btn" type="button" data-src="/demo/tomato_stem_blight.jpg">
+        <button class="sample-btn" type="button" data-src="/demo/tomato_stem_blight.jpg" data-sample="stem">
           <img src="/demo/tomato_stem_blight.jpg" alt="Tomato stem with blight lesion"><span>Tomato Stem</span>
         </button>
-        <button class="sample-btn" type="button" data-src="/demo/corn_root_rot.jpg">
+        <button class="sample-btn" type="button" data-src="/demo/corn_root_rot.jpg" data-sample="root">
           <img src="/demo/corn_root_rot.jpg" alt="Corn root with Rhizoctonia rot"><span>Corn Root</span>
         </button>
-        <button class="sample-btn" type="button" data-src="/demo/dry_soil.jpg">
+        <button class="sample-btn" type="button" data-src="/demo/dry_soil.jpg" data-sample="soil">
           <img src="/demo/dry_soil.jpg" alt="Dry cracked soil"><span>Dry Soil Gate</span>
         </button>
       </div>
     </section>
 
-    <!-- Right Card: Warm fluted iOS diagnosis hero + checklist remedies -->
     <section class="ios-card diag-card">
       <div class="fluted fluted-warm diag-hero">
         <div class="diag-hero-top">
@@ -487,7 +455,7 @@ footer{
             <h2 class="hero-title" id="diagTitle">Diagnosis &amp;<br>Remedies</h2>
           </div>
           <div class="diag-badges" id="diagBadges">
-            <span class="frosted-badge" id="archBadge">EfficientNet-B0</span>
+            <span class="frosted-badge">EfficientNet-B0</span>
           </div>
         </div>
         <div class="hero-meta">
@@ -504,8 +472,8 @@ footer{
         <div id="photoTray" class="photo-tray" hidden></div>
         <div id="pics" class="pics" hidden></div>
         <div id="out">
-          <div class="empty-state">
-            Tap the <strong>+</strong> button on the blue card or choose a quick test sample to view the detected plant part, disease diagnosis, heatmap, and remedy checklist.
+          <div class="empty-state" id="emptyPrompt">
+            Tap the + button on the blue card or choose a quick test sample to view the detected plant part, disease diagnosis, heatmap, and remedy checklist.
           </div>
         </div>
       </div>
@@ -519,8 +487,8 @@ footer{
           <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
         </span>
         <span>
-          <span class="cap-title">Model Capability</span>
-          <span class="cap-sub">Tap to view accuracy, gate score &amp; evaluation metrics</span>
+          <span class="cap-title" id="capTitle">Model Capability</span>
+          <span class="cap-sub" id="capSub">Tap to view accuracy, gate score &amp; live review stats</span>
         </span>
       </span>
       <span class="cap-chev" aria-hidden="true">
@@ -529,23 +497,42 @@ footer{
     </button>
     <div id="capPanel" class="cap-panel" hidden>
       <div class="stats">
-        <div class="stat"><div class="v">98.26%</div><div class="k">Multi-Part Test Accuracy</div></div>
-        <div class="stat"><div class="v">99.82%</div><div class="k">Part &amp; Non-Plant Gate</div></div>
-        <div class="stat"><div class="v">0.9784</div><div class="k">Macro F1 (66 classes)</div></div>
-        <div class="stat"><div class="v">5,686</div><div class="k">Held-Out Test Images</div></div>
+        <div class="stat live-stat">
+          <div class="v" id="liveAccVal">&mdash;</div>
+          <div class="k" id="liveAccLabel">Live Field Accuracy (0 reviews)</div>
+        </div>
+        <div class="stat">
+          <div class="v">98.26%</div>
+          <div class="k" id="statAccLabel">Offline Test Accuracy</div>
+        </div>
+        <div class="stat">
+          <div class="v">99.82%</div>
+          <div class="k" id="statGateLabel">Part &amp; Non-Plant Gate</div>
+        </div>
+        <div class="stat">
+          <div class="v">0.9784</div>
+          <div class="k" id="statF1Label">Macro F1 (66 classes)</div>
+        </div>
+        <div class="stat">
+          <div class="v">5,686</div>
+          <div class="k" id="statImgsLabel">Held-Out Test Images</div>
+        </div>
       </div>
+      <div class="rev-log-head">
+        <span class="section-kicker" style="margin:0" id="revLogTitle">Test-phase user reviews (saved in this browser)</span>
+        <div style="display:flex;gap:6px">
+          <button id="exportRevBtn" class="tab" type="button" style="padding:5px 12px;font-size:.75rem">Export JSON</button>
+          <button id="resetRevBtn" class="tab" type="button" style="padding:5px 12px;font-size:.75rem">Reset</button>
+        </div>
+      </div>
+      <ul id="revLog" class="hist" style="margin-top:6px"></ul>
     </div>
   </section>
 
   <section class="ios-card section" aria-labelledby="how-heading">
     <h2 id="how-heading">How it works &amp; supported crops</h2>
-    <ul class="steps-list">
-      <li><span class="check-ring" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span><span><b>Resize &amp; crop:</b> image is resized client-side, then center-cropped to 224&times;224</span></li>
-      <li><span class="check-ring" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span><span><b>Analyze:</b> EfficientNet-B0 ONNX predicts both the plant part and disease</span></li>
-      <li><span class="check-ring" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span><span><b>Safety gate:</b> rejects soil/background and low-confidence (&lt; 0.60) photos</span></li>
-      <li><span class="check-ring" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span><span><b>Explain &amp; advise:</b> generates occlusion heatmap and organic, chemical &amp; prevention steps</span></li>
-    </ul>
-    <p class="section-kicker" style="margin-top:8px">Supported crops &mdash; tap a crop to view recorded diseases</p>
+    <ul class="steps-list" id="stepsList"></ul>
+    <p class="section-kicker" style="margin-top:8px" id="cropsKicker">Supported crops &mdash; tap a crop to view recorded diseases</p>
     <div id="cropChips" class="chips"></div>
     <div id="cropDetail" class="crop-detail" hidden></div>
   </section>
@@ -557,8 +544,8 @@ footer{
           <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
         </span>
         <span>
-          <span class="cap-title">Soil Moisture Estimator</span>
-          <span class="cap-sub">Optional ESP32 / Arduino capacitive sensor calculator</span>
+          <span class="cap-title" id="soilTitle">Soil Moisture Estimator</span>
+          <span class="cap-sub" id="soilSub">Optional ESP32 / Arduino capacitive sensor calculator</span>
         </span>
       </span>
       <span class="cap-chev" aria-hidden="true">
@@ -566,34 +553,34 @@ footer{
       </span>
     </button>
     <div id="soilPanel" class="cap-panel" hidden>
-      <p class="sensor-note">Camera RGB photos cannot measure soil moisture reliably because lighting, soil type, and shadow change darkness as much as water. Connect a capacitive moisture sensor (e.g., v1.2/v2.0 + ESP32) and enter the voltage below:</p>
+      <p class="sensor-note" id="soilNote">Camera RGB photos cannot measure soil moisture reliably because lighting, soil type, and shadow change darkness as much as water. Connect a capacitive moisture sensor (e.g., v1.2/v2.0 + ESP32) and enter the voltage below:</p>
       <div class="sensor-grid">
         <div class="sensor-field">
-          <label for="sDry">Dry air voltage (V)</label>
+          <label for="sDry" id="sDryLabel">Dry air voltage (V)</label>
           <input id="sDry" type="number" step="0.01" value="2.80">
         </div>
         <div class="sensor-field">
-          <label for="sWet">Water voltage (V)</label>
+          <label for="sWet" id="sWetLabel">Water voltage (V)</label>
           <input id="sWet" type="number" step="0.01" value="1.20">
         </div>
         <div class="sensor-field" style="grid-column:1/-1">
-          <label for="sRead">Current sensor reading (V)</label>
+          <label for="sRead" id="sReadLabel">Current sensor reading (V)</label>
           <input id="sRead" type="number" step="0.01" value="2.10">
         </div>
       </div>
       <div class="sensor-out">
         <div>
           <strong id="soilPct">44%</strong>
-          <div class="cap-sub" id="soilAdvice">Moderate moisture — check again before watering.</div>
+          <div class="cap-sub" id="soilAdvice">Balanced moisture — monitor daily.</div>
         </div>
-        <span class="mini-badge healthy" id="soilBadge">Moist</span>
+        <span class="mini-badge healthy" id="soilBadge">Optimal</span>
       </div>
     </div>
   </section>
 
   <section id="histSection" class="ios-card section">
     <div class="hist-head">
-      <h2 style="margin:0">Recent scan history</h2>
+      <h2 id="histTitle" style="margin:0">Recent scan history</h2>
       <button id="clearHist" class="icon-circle" type="button" title="Clear history" aria-label="Clear scan history" style="width:38px;height:38px">
         <svg viewBox="0 0 24 24" style="width:17px;height:17px"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
       </button>
@@ -604,7 +591,7 @@ footer{
   <footer>
     <div class="footer-brand">
       <img src="/favicon.svg" alt="Plant Disease Detector logo">
-      <strong>Plant Disease Detector</strong>
+      <strong id="footerBrandName">Plant Disease Detector</strong>
     </div>
     <div id="footerDisclaimer">This is a work by AI which can make mistakes so please consult your local agriculture officer for more accurate results.</div>
   </footer>
@@ -625,76 +612,432 @@ const makeCheckIcon=()=>{
   span.innerHTML='<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
   return span;
 };
+
+/* ---------------- Full Multilingual Dictionaries (EN / TE / HI) ---------------- */
 const I18N={
   en:{
+    kicker:'Plant Health',
+    title:'Plant Disease Detector',
     subtitle:'AI-powered leaf disease diagnosis & remedy portal',
+    apiOnline:'API Online',apiOffline:'API Offline',apiChecking:'Checking API...',
+    scopeMulti:(n)=>`${n} Classes • Leaf/Stem/Root/Fruit`,
+    scanHero:'Scan a<br>Plant Photo',
+    classesSub:'classes across leaf, stem, root & fruit',
     heatmap:'Heatmap overlay',
+    tapHint:'Tap + or drop a photo',
+    samplesKicker:'Quick test samples — crops, parts & soil',
+    samples:{apple:'Apple Leaf',corn:'Corn Leaf',fruit:'Tomato Fruit',stem:'Tomato Stem',root:'Corn Root',soil:'Dry Soil Gate'},
     readyCrop:'Ready to diagnose',
     readyTitle:'Diagnosis &<br>Remedies',
+    confLabel:'confidence score',
+    emptyPrompt:'Tap the + button on the blue card or choose a quick test sample to view the detected plant part, disease diagnosis, heatmap, and remedy checklist.',
+    scanning:'Scanning',analyzing:'Analyzing...',analyzingMsg:'Analyzing plant part & disease...',
+    comparing:(n)=>`Comparing ${n} photos together...`,comparingTag:'Comparing photos',
+    notDetected:'Not detected',needClearer:'Need a clearer photo',addAngleSub:'add another angle to compare',
+    uploadedImg:'Uploaded image',latestImg:(n)=>`Latest photo (#${n})`,heatmapCap:'Red: regions driving prediction',
+    combinedFrom:(n)=>`combined from ${n} photos`,
+    photosBadge:(n,ag)=>`${n} photos (${ag})`,
+    healthy:'Healthy',diseased:'Diseased',
+    parts:{leaf:'Leaf',stem:'Stem',root:'Root',fruit:'Fruit',other_or_soil:'Non-Plant / Soil'},
     organic:'Organic',chemical:'Chemical',prevention:'Prevention',
-    addExtra:'Add another photo to verify',
-    addUncertain:'Add another angle of this plant',
-    startNew:'Start new plant',
-    saveReport:'Save / Print Report',
+    addExtra:'Add another photo to verify',addUncertain:'Add another angle of this plant',
+    startNew:'Start new plant',saveReport:'Save / Print Report',
     caution:'Follow the product label and waiting period before harvest. Confirm chemical use with your local agriculture officer.',
+    closest:'Closest guesses',
+    capTitle:'Model Capability',
+    capSub:'Tap to view accuracy, gate score & live review stats',
+    liveAccLabel:(n)=>`Live Field Accuracy (${n} review${n===1?'':'s'})`,
+    statAcc:'Offline Test Accuracy',statGate:'Part & Non-Plant Gate',
+    statF1:'Macro F1 (66 classes)',statImgs:'Held-Out Test Images',
+    revLogTitle:'Test-phase user reviews (saved in this browser)',
+    noReviews:'No user reviews yet — scan a photo and submit feedback.',
+    exportJson:'Export JSON',reset:'Reset',
+    howTitle:'How it works & supported crops',
+    steps:[
+      ['Resize & crop:','image is resized client-side, then center-cropped to 224×224'],
+      ['Analyze:','EfficientNet-B0 ONNX predicts both the plant part and disease'],
+      ['Safety gate:','rejects soil, non-plant objects & low-confidence (< 0.60) photos'],
+      ['Explain & advise:','generates occlusion heatmap and organic, chemical & prevention steps'],
+    ],
+    cropsKicker:'Supported crops — tap a crop to view recorded diseases',
+    conditions:(n)=>`${n} recorded ${n===1?'condition':'conditions'}`,
+    soilTitle:'Soil Moisture Estimator',
+    soilSub:'Optional ESP32 / Arduino capacitive sensor calculator',
+    soilNote:'Camera RGB photos cannot measure soil moisture reliably because lighting, soil type, and shadow change darkness as much as water. Connect a capacitive moisture sensor (e.g., v1.2/v2.0 + ESP32) and enter the voltage below:',
+    sDry:'Dry air voltage (V)',sWet:'Water voltage (V)',sRead:'Current sensor reading (V)',
+    soilDry:'Dry',soilOpt:'Optimal',soilWet:'Wet',
+    advDry:'Soil is dry — consider watering at the base.',
+    advOpt:'Balanced moisture — monitor daily.',
+    advWet:'Soil is very wet — avoid watering to prevent root rot.',
+    histTitle:'Recent scan history',emptyHist:'No scans yet in this session.',
+    revQ:'Test phase: Was this result accurate?',
+    revYes:'Yes, correct',revNo:'No, mistake',
+    revSubmit:'Submit review',revNotePh:'What was the actual plant / issue? (e.g., Healthy neem tree)',
+    revThanks:'Thanks! Live field accuracy updated.',
+    revAlready:'Review saved for this scan.',
+    revTypes:['Wrong crop / plant','Wrong disease','Healthy vs Diseased','Unsupported plant','Wrong plant part','Other'],
     footer:'This is a work by AI which can make mistakes so please consult your local agriculture officer for more accurate results.',
-    histTitle:'Recent scan history',
-    emptyHist:'No scans yet in this session.',
+    compTitle:(ag)=>`Multi-photo comparison (${ag})`,ignored:'Ignored',
   },
   te:{
+    kicker:'మొక్కల ఆరోగ్యం',
+    title:'మొక్కల వ్యాధి గుర్తింపు',
     subtitle:'AI ఆధారిత మొక్కల వ్యాధి గుర్తింపు & నివారణ పోర్టల్',
+    apiOnline:'API సిద్ధంగా ఉంది',apiOffline:'API అందుబాటులో లేదు',apiChecking:'API తనిఖీ చేస్తోంది...',
+    scopeMulti:(n)=>`${n} రకాలు • ఆకు/కాండం/వేరు/పండు`,
+    scanHero:'మొక్క ఫోటో<br>స్కాన్ చేయండి',
+    classesSub:'ఆకు, కాండం, వేరు & పండు వ్యాధులు',
     heatmap:'హీట్‌మ్యాప్ ఓవర్‌లే',
+    tapHint:'+ నొక్కండి లేదా ఫోటో వేయండి',
+    samplesKicker:'త్వరిత పరీక్ష నమూనాలు — పంటలు, భాగాలు & మట్టి',
+    samples:{apple:'యాపిల్ ఆకు',corn:'మొక్కజొన్న ఆకు',fruit:'టమాటా పండు',stem:'టమాటా కాండం',root:'మొక్కజొన్న వేరు',soil:'ఎండిన మట్టి'},
     readyCrop:'పరీక్షకు సిద్ధం',
     readyTitle:'వ్యాధి నిర్ధారణ &<br>నివారణలు',
+    confLabel:'నమ్మకం స్థాయి',
+    emptyPrompt:'మొక్క భాగం, వ్యాధి నిర్ధారణ, హీట్‌మ్యాప్ మరియు నివారణ సూచనలు చూడటానికి నీలి కార్డుపై + బటన్ నొక్కండి లేదా నమూనా ఎంచుకోండి.',
+    scanning:'స్కాన్ చేస్తోంది',analyzing:'విశ్లేషిస్తోంది...',analyzingMsg:'మొక్క భాగం & వ్యాధిని విశ్లేషిస్తోంది...',
+    comparing:(n)=>`${n} ఫోటోలను కలిపి పోల్చుతోంది...`,comparingTag:'ఫోటోల పోలిక',
+    notDetected:'గుర్తించబడలేదు',needClearer:'స్పష్టమైన ఫోటో అవసరం',addAngleSub:'మరో కోణం ఫోటో జోడించండి',
+    uploadedImg:'అప్‌లోడ్ చేసిన ఫోటో',latestImg:(n)=>`తాజా ఫోటో (#${n})`,heatmapCap:'ఎరుపు: వ్యాధిని గుర్తించిన భాగాలు',
+    combinedFrom:(n)=>`${n} ఫోటోల ఆధారంగా`,
+    photosBadge:(n,ag)=>`${n} ఫోటోలు (${ag})`,
+    healthy:'ఆరోగ్యకరం',diseased:'వ్యాధిగ్రస్తం',
+    parts:{leaf:'ఆకు',stem:'కాండం',root:'వేరు',fruit:'పండు',other_or_soil:'మొక్క కాదు / మట్టి'},
     organic:'సేంద్రీయ',chemical:'రసాయన',prevention:'నివారణ',
-    addExtra:'మరిన్ని వివరాల కోసం మరో ఫోటో జోడించండి',
-    addUncertain:'ఈ మొక్క మరో కోణం ఫోటో జోడించండి',
-    startNew:'కొత్త మొక్కను స్కాన్ చేయండి',
-    saveReport:'రిపోర్ట్ సేవ్ / ప్రింట్',
+    addExtra:'మరిన్ని వివరాల కోసం మరో ఫోటో జోడించండి',addUncertain:'ఈ మొక్క మరో కోణం ఫోటో జోడించండి',
+    startNew:'కొత్త మొక్కను స్కాన్ చేయండి',saveReport:'రిపోర్ట్ సేవ్ / ప్రింట్',
     caution:'పిచికారీ చేసే ముందు లేబుల్ మరియు నిరీక్షణ కాలాన్ని పాటించండి. మీ స్థానిక వ్యవసాయ అధికారిని సంప్రదించండి.',
+    closest:'దగ్గరగా ఉన్న అంచనాలు',
+    capTitle:'మోడల్ సామర్థ్యం',
+    capSub:'ఖచ్చితత్వం, గేట్ స్కోర్ & లైవ్ సమీక్షలు చూడటానికి నొక్కండి',
+    liveAccLabel:(n)=>`లైవ్ ఫీల్డ్ ఖచ్చితత్వం (${n} సమీక్షలు)`,
+    statAcc:'ఆఫ్‌లైన్ పరీక్ష ఖచ్చితత్వం',statGate:'భాగం & మట్టి గేట్',
+    statF1:'మాక్రో F1 (66 తరగతులు)',statImgs:'పరీక్ష చిత్రాలు',
+    revLogTitle:'వినియోగదారు సమీక్షలు (ఈ బ్రౌజర్‌లో భద్రపరచబడ్డాయి)',
+    noReviews:'ఇంకా సమీక్షలు లేవు — ఫోటో స్కాన్ చేసి మీ అభిప్రాయం తెలపండి.',
+    exportJson:'JSON డౌన్‌లోడ్',reset:'రీసెట్',
+    howTitle:'ఎలా పనిచేస్తుంది & మద్దతు ఉన్న పంటలు',
+    steps:[
+      ['పరిమాణం & క్రాప్:','ఫోటో పరిమాణాన్ని సర్దుబాటు చేసి 224×224 కు క్రాప్ చేస్తుంది'],
+      ['విశ్లేషణ:','EfficientNet-B0 ONNX మొక్క భాగం మరియు వ్యాధిని గుర్తిస్తుంది'],
+      ['భద్రతా గేట్:','మట్టి, ఇతర వస్తువులు & తక్కువ నమ్మకం (< 0.60) ఫోటోలను తిరస్కరిస్తుంది'],
+      ['వివరణ & సలహా:','హీట్‌మ్యాప్ మరియు సేంద్రీయ, రసాయన & నివారణ సూచనలు అందిస్తుంది'],
+    ],
+    cropsKicker:'మద్దతు ఉన్న పంటలు — వ్యాధులు చూడటానికి పంటపై నొక్కండి',
+    conditions:(n)=>`${n} నమోదైన పరిస్థితులు`,
+    soilTitle:'మట్టి తేమ అంచనాదారు',
+    soilSub:'ESP32 / Arduino సెన్సార్ కాలిక్యులేటర్',
+    soilNote:'వెలుతురు మరియు మట్టి రకం వల్ల ఫోటోల నుండి తేమను ఖచ్చితంగా కొలవలేము. కెపాసిటివ్ తేమ సెన్సార్ వోల్టేజ్ విలువలను క్రింద నమోదు చేయండి:',
+    sDry:'ఎండిన గాలి వోల్టేజ్ (V)',sWet:'నీటి వోల్టేజ్ (V)',sRead:'ప్రస్తుత సెన్సార్ విలువ (V)',
+    soilDry:'ఎండినది',soilOpt:'సమతుల్యం',soilWet:'తడి',
+    advDry:'మట్టి ఎండిపోయింది — మొక్క మొదట్లో నీరు పోయండి.',
+    advOpt:'సమతుల్య తేమ — రోజువారీ పరిశీలించండి.',
+    advWet:'మట్టి చాలా తడిగా ఉంది — వేరు కుళ్లు నివారించడానికి నీరు ఆపండి.',
+    histTitle:'ఇటీవలి స్కాన్ చరిత్ర',emptyHist:'ఈ సెషన్‌లో ఇంకా స్కాన్‌లు లేవు.',
+    revQ:'పరీక్ష దశ: ఈ ఫలితం సరైనదేనా?',
+    revYes:'అవును, సరైనది',revNo:'కాదు, తప్పు జరిగింది',
+    revSubmit:'సమీక్ష పంపండి',revNotePh:'అసలు మొక్క / సమస్య ఏమిటి? (ఉదా: ఆరోగ్యకరమైన వేప చెట్టు)',
+    revThanks:'ధన్యవాదాలు! లైవ్ ఖచ్చితత్వం అప్‌డేట్ చేయబడింది.',
+    revAlready:'ఈ స్కాన్‌కు సమీక్ష నమోదు చేయబడింది.',
+    revTypes:['తప్పు పంట / మొక్క','తప్పు వ్యాధి','ఆరోగ్యం vs వ్యాధి తప్పు','మద్దతు లేని మొక్క','తప్పు మొక్క భాగం','ఇతర'],
     footer:'ఇది AI ద్వారా రూపొందించబడింది, ఇందులో తప్పులు జరిగే అవకాశం ఉంది. ఖచ్చితమైన ఫలితాల కోసం మీ స్థానిక వ్యవసాయ అధికారిని సంప్రదించండి.',
-    histTitle:'ఇటీవలి స్కాన్ చరిత్ర',
-    emptyHist:'ఈ సెషన్‌లో ఇంకా స్కాన్‌లు లేవు.',
+    compTitle:(ag)=>`ఫోటోల పోలిక (${ag})`,ignored:'విస్మరించబడింది',
   },
   hi:{
+    kicker:'पौध स्वास्थ्य',
+    title:'पौध रोग पहचान',
     subtitle:'AI आधारित पौध रोग पहचान और उपचार पोर्टल',
+    apiOnline:'API ऑनलाइन',apiOffline:'API ऑफ़लाइन',apiChecking:'API जाँच रहा है...',
+    scopeMulti:(n)=>`${n} वर्ग • पत्ती/तना/जड़/फल`,
+    scanHero:'पौधे की फोटो<br>स्कैन करें',
+    classesSub:'पत्ती, तना, जड़ और फल रोग वर्ग',
     heatmap:'हीटमैप ओवरले',
+    tapHint:'+ दबाएं या फोटो छोड़ें',
+    samplesKicker:'त्वरित परीक्षण नमूने — फसल, भाग और मिट्टी',
+    samples:{apple:'सेब की पत्ती',corn:'मक्के की पत्ती',fruit:'टमाटर का फल',stem:'टमाटर का तना',root:'मक्के की जड़',soil:'सूखी मिट्टी'},
     readyCrop:'जाँच के लिए तैयार',
     readyTitle:'रोग निदान व<br>उपचार',
+    confLabel:'विश्वास स्तर',
+    emptyPrompt:'पौधे का भाग, रोग निदान, हीटमैप और उपचार देखने के लिए नीले कार्ड पर + दबाएं या कोई नमूना चुनें।',
+    scanning:'स्कैन हो रहा है',analyzing:'विश्लेषण...',analyzingMsg:'पौधे के भाग व रोग की जाँच हो रही है...',
+    comparing:(n)=>`${n} फोटो की तुलना हो रही है...`,comparingTag:'फोटो तुलना',
+    notDetected:'पहचान नहीं हुई',needClearer:'साफ फोटो चाहिए',addAngleSub:'तुलना के लिए दूसरा एंगल जोड़ें',
+    uploadedImg:'अपलोड की गई फोटो',latestImg:(n)=>`नई फोटो (#${n})`,heatmapCap:'लाल: निर्णय को प्रभावित करने वाला भाग',
+    combinedFrom:(n)=>`${n} फोटो से संयोजित`,
+    photosBadge:(n,ag)=>`${n} फोटो (${ag})`,
+    healthy:'स्वस्थ',diseased:'रोगग्रस्त',
+    parts:{leaf:'पत्ती',stem:'तना',root:'जड़',fruit:'फल',other_or_soil:'गैर-पौधा / मिट्टी'},
     organic:'जैविक',chemical:'रासायनिक',prevention:'रोकथाम',
-    addExtra:'सत्यापन के लिए एक और फोटो जोड़ें',
-    addUncertain:'इसी पौधे का दूसरा एंगल जोड़ें',
-    startNew:'नया पौधा स्कैन करें',
-    saveReport:'रिपोर्ट सेव / प्रिंट करें',
+    addExtra:'सत्यापन के लिए एक और फोटो जोड़ें',addUncertain:'इसी पौधे का दूसरा एंगल जोड़ें',
+    startNew:'नया पौधा स्कैन करें',saveReport:'रिपोर्ट सेव / प्रिंट करें',
     caution:'स्प्रे से पहले उत्पाद लेबल और प्रतीक्षा अवधि का पालन करें। स्थानीय कृषि अधिकारी से पुष्टि करें।',
+    closest:'निकटतम अनुमान',
+    capTitle:'मॉडल क्षमता',
+    capSub:'सटीकता, गेट स्कोर और लाइव समीक्षा देखने के लिए टैप करें',
+    liveAccLabel:(n)=>`लाइव फ़ील्ड सटीकता (${n} समीक्षा)`,
+    statAcc:'ऑफ़लाइन टेस्ट सटीकता',statGate:'भाग व गैर-पौधा गेट',
+    statF1:'मैक्रो F1 (66 वर्ग)',statImgs:'परीक्षण छवियाँ',
+    revLogTitle:'परीक्षण समीक्षाएँ (इस ब्राउज़र में सहेजी गईं)',
+    noReviews:'अभी कोई समीक्षा नहीं है — फोटो स्कैन करके फ़ीडबैक दें।',
+    exportJson:'JSON निर्यात',reset:'रीसेट',
+    howTitle:'यह कैसे काम करता है और समर्थित फसलें',
+    steps:[
+      ['रीसाइज़ व क्रॉप:','फोटो को ब्राउज़र में छोटा करके 224×224 क्रॉप किया जाता है'],
+      ['विश्लेषण:','EfficientNet-B0 ONNX पौधे का भाग और रोग पहचानता है'],
+      ['सुरक्षा गेट:','मिट्टी, अन्य वस्तुएँ व कम विश्वास (< 0.60) फोटो को अस्वीकार करता है'],
+      ['व्याख्या व सलाह:','हीटमैप और जैविक, रासायनिक व रोकथाम के उपाय देता है'],
+    ],
+    cropsKicker:'समर्थित फसलें — रोग देखने के लिए फसल पर टैप करें',
+    conditions:(n)=>`${n} दर्ज स्थितियाँ`,
+    soilTitle:'मिट्टी नमी अनुमानक',
+    soilSub:'ESP32 / Arduino कैपेसिटिव सेंसर कैलकुलेटर',
+    soilNote:'रोशनी और मिट्टी के प्रकार के कारण फोटो से नमी सटीक नहीं मापी जा सकती। नीचे कैपेसिटिव सेंसर वोल्टेज दर्ज करें:',
+    sDry:'सूखी हवा वोल्टेज (V)',sWet:'पानी वोल्टेज (V)',sRead:'वर्तमान सेंसर रीडिंग (V)',
+    soilDry:'सूखी',soilOpt:'संतुलित',soilWet:'गीली',
+    advDry:'मिट्टी सूखी है — जड़ के पास पानी दें।',
+    advOpt:'संतुलित नमी — रोज़ निगरानी रखें।',
+    advWet:'मिट्टी बहुत गीली है — जड़ सड़न से बचने के लिए पानी रोकें।',
+    histTitle:'हाल का स्कैन इतिहास',emptyHist:'इस सत्र में अभी कोई स्कैन नहीं है।',
+    revQ:'परीक्षण चरण: क्या यह परिणाम सही था?',
+    revYes:'हाँ, सही है',revNo:'नहीं, गलती है',
+    revSubmit:'समीक्षा भेजें',revNotePh:'असली पौधा / समस्या क्या थी? (जैसे: स्वस्थ नीम का पेड़)',
+    revThanks:'धन्यवाद! लाइव फ़ील्ड सटीकता अपडेट हो गई।',
+    revAlready:'इस स्कैन के लिए समीक्षा सहेजी गई।',
+    revTypes:['गलत फसल / पौधा','गलत रोग','स्वस्थ बनाम रोगग्रस्त','असमर्थित पौधा','गलत पौधे का भाग','अन्य'],
     footer:'यह AI द्वारा बनाया गया है जिससे गलतियाँ हो सकती हैं, सटीक जानकारी के लिए कृपया अपने स्थानीय कृषि अधिकारी से सलाह लें।',
-    histTitle:'हाल का स्कैन इतिहास',
-    emptyHist:'इस सत्र में अभी कोई स्कैन नहीं है।',
+    compTitle:(ag)=>`फोटो तुलना (${ag})`,ignored:'अनदेखा किया गया',
   }
 };
-let LANG='en';
-const t=k=>(I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k;
-const applyLang=()=>{
-  $('appSubtitle').textContent=t('subtitle');
-  $('footerDisclaimer').textContent=t('footer');
-  document.querySelector('#histSection h2').textContent=t('histTitle');
-  const toggleText=document.querySelector('.ios-toggle');
-  if(toggleText&&toggleText.lastChild)toggleText.lastChild.textContent=' '+t('heatmap');
-  if(!PLANT_PHOTOS.length)resetDiagHero();
-  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));
-  renderHistory();
+
+/* Localized Crop & Disease Names */
+const CROP_I18N={
+  te:{
+    'Apple':'యాపిల్','Bell pepper':'క్యాప్సికమ్','Blueberry':'బ్లూబెర్రీ','Cherry':'చెర్రీ',
+    'Cinnamon (stem)':'దాల్చినచెక్క (కాండం)','Corn (maize)':'మొక్కజొన్న','Grape':'ద్రాక్ష',
+    'Orange (citrus)':'నారింజ (సిట్రస్)','Peach':'పీచ్','Potato':'బంగాళదుంప',
+    'Potato (root/tuber)':'బంగాళదుంప (వేరు/గడ్డ)','Raspberry':'రాస్ప్బెర్రీ','Soybean':'సోయాబీన్',
+    'Squash':'గుమ్మడి','Strawberry':'స్ట్రాబెర్రీ','Tomato':'టమాటా','Tomato (fruit)':'టమాటా (పండు)',
+  },
+  hi:{
+    'Apple':'सेब','Bell pepper':'शिमला मिर्च','Blueberry':'ब्लूबेरी','Cherry':'चेरी',
+    'Cinnamon (stem)':'दालचीनी (तना)','Corn (maize)':'मक्का','Grape':'अंगूर',
+    'Orange (citrus)':'संतरा (नींबू वर्गीय)','Peach':'आड़ू','Potato':'आलू',
+    'Potato (root/tuber)':'आलू (जड़/कंद)','Raspberry':'रास्पबेरी','Soybean':'सोयाबीन',
+    'Squash':'कद्दू वर्गीय (स्क्वैश)','Strawberry':'स्ट्रॉबेरी','Tomato':'टमाटर','Tomato (fruit)':'टमाटर (फल)',
+  }
 };
-const formatPart=(d)=>d.part_label||(d.part==='other_or_soil'?'Non-Plant / Soil':d.part?(d.part[0].toUpperCase()+d.part.slice(1)):null);
+const DISEASE_I18N={
+  te:{
+    'Healthy leaf':'ఆరోగ్యకరమైన ఆకు','Healthy tuber':'ఆరోగ్యకరమైన గడ్డ','healthy':'ఆరోగ్యకరం','Healthy':'ఆరోగ్యకరం',
+    'Apple scab':'యాపిల్ స్కాబ్ తెగులు','Black rot':'నల్ల కుళ్లు తెగులు','Cedar apple rust':'తుప్పు తెగులు',
+    'Powdery mildew':'బూడిద తెగులు','Gray leaf spot':'బూడిద ఆకు మచ్చ','Common rust':'సాధారణ తుప్పు తెగులు',
+    'Northern leaf blight':'ఉత్తర ఆకు బ్లైట్','Esca (Black Measles)':'ఎస్కా (బ్లాక్ మీజిల్స్)',
+    'Leaf blight (Isariopsis leaf spot)':'ఆకు బ్లైట్ మచ్చ','Huanglongbing (Citrus greening)':'సిట్రస్ గ్రీనింగ్',
+    'Bacterial spot':'బ్యాక్టీరియల్ మచ్చ తెగులు','Bacterial Spot':'బ్యాక్టీరియల్ మచ్చ తెగులు',
+    'Early blight':'ముందస్తు బ్లైట్ (ఆకు మచ్చ)','Early Blight':'ముందస్తు బ్లైట్',
+    'Late blight':'ఆలస్య బ్లైట్ తెగులు','Late Blight':'ఆలస్య బ్లైట్',
+    'Leaf mould':'ఆకు బూజు తెగులు','Leaf Mold':'ఆకు బూజు తెగులు',
+    'Septoria leaf spot':'సెప్టోరియా ఆకు మచ్చ','Two-spotted spider mite':'ఎర్ర నల్లి పురుగు','Spider Mites':'నల్లి పురుగు',
+    'Target spot':'టార్గెట్ మచ్చ తెగులు','Yellow leaf curl virus':'పసుపు ఆకు ముడత వైరస్',
+    'Tomato Leaf Curl Virus':'ఆకు ముడత వైరస్','Tomato mosaic virus':'టమాటా మొజాయిక్ వైరస్',
+    'Leaf scorch':'ఆకు మాడు తెగులు','Common scab':'సాధారణ స్కాబ్','Dry rot':'పొడి కుళ్లు',
+    'Violet root rot':'ఊదా వేరు కుళ్లు','Gangrene (Phoma rot)':'గ్యాంగ్రీన్ కుళ్లు',
+    'Mechanical cut / wound':'కోత / గాయం','Rough bark disease':'గరుకు బెరడు తెగులు',
+    'Stripe canker':'చారల క్యాంకర్ తెగులు','Blossom-end rot':'బ్లాసమ్ ఎండ్ రాట్',
+    'Anthracnose':'యాంత్రాక్నోజ్ తెగులు','Buckeye rot':'బక్‌ఐ కుళ్లు','Catfacing disorder':'క్యాట్‌ఫేసింగ్ సమస్య',
+    'Fruit cracking':'పండు పగుళ్లు','Insect Damage':'పురుగు నష్టం','Leaf Miner':'ఆకు తొలిచే పురుగు',
+    'Cercospora leaf mold':'సెర్కోస్పోరా ఆకు బూజు','blight':'బ్లైట్ తెగులు','mold':'బూజు తెగులు','spot':'మచ్చ తెగులు',
+  },
+  hi:{
+    'Healthy leaf':'स्वस्थ पत्ती','Healthy tuber':'स्वस्थ कंद','healthy':'स्वस्थ','Healthy':'स्वस्थ',
+    'Apple scab':'सेब का स्कैब','Black rot':'काला सड़न रोग','Cedar apple rust':'सीडर सेब रतुआ',
+    'Powdery mildew':'चूर्णिल आसिता (पाउडरी मिल्ड्यू)','Gray leaf spot':'धूसर पत्ती धब्बा','Common rust':'सामान्य रतुआ',
+    'Northern leaf blight':'उत्तरी पत्ती झुलसा','Esca (Black Measles)':'एस्का (ब्लैक मीज़ल्स)',
+    'Leaf blight (Isariopsis leaf spot)':'पत्ती झुलसा रोग','Huanglongbing (Citrus greening)':'सिट्रस ग्रीनिंग रोग',
+    'Bacterial spot':'जीवाणु धब्बा रोग','Bacterial Spot':'जीवाणु धब्बा रोग',
+    'Early blight':'अगेती झुलसा (अर्ली ब्लाइट)','Early Blight':'अगेती झुलसा',
+    'Late blight':'पछेती झुलसा (लेट ब्लाइट)','Late Blight':'पछेती झुलसा',
+    'Leaf mould':'पत्ती फफूंदी (लीफ़ मोल्ड)','Leaf Mold':'पत्ती फफूंदी',
+    'Septoria leaf spot':'सेप्टोरिया पत्ती धब्बा','Two-spotted spider mite':'दो-धब्बा मकड़ी घुन','Spider Mites':'मकड़ी घुन',
+    'Target spot':'टारगेट स्पॉट','Yellow leaf curl virus':'पीला पत्ती मरोड़ वायरस',
+    'Tomato Leaf Curl Virus':'पत्ती मरोड़ वायरस','Tomato mosaic virus':'टमाटर मोज़ेक वायरस',
+    'Leaf scorch':'पत्ती झुलसन रोग','Common scab':'सामान्य स्कैब','Dry rot':'शुष्क सड़न (ड्राई रॉट)',
+    'Violet root rot':'बैंगनी जड़ सड़न','Gangrene (Phoma rot)':'गैंग्रीन सड़न',
+    'Mechanical cut / wound':'यांत्रिक कट / चोट','Rough bark disease':'खुरदरी छाल रोग',
+    'Stripe canker':'धारी कैंकर रोग','Blossom-end rot':'ब्लॉसम एंड रॉट',
+    'Anthracnose':'एन्थ्रेक्नोज़ रोग','Buckeye rot':'बकई सड़न रोग','Catfacing disorder':'कैटफ़ेसिंग विकार',
+    'Fruit cracking':'फल फटना','Insect Damage':'कीट क्षति','Leaf Miner':'लीफ़ माइनर कीट',
+    'Cercospora leaf mold':'सर्कोस्पोरा पत्ती फफूंदी','blight':'झुलसा रोग','mold':'फफूंदी रोग','spot':'धब्बा रोग',
+  }
+};
+
+let LANG='en';
+let API_OK=null;
+let LAST_RESULT=null;
+let LAST_RESULT_ID=null;
+let NUM_CLASSES=66;
+let CROP_MAP={};
+let ACTIVE_CROP=null;
+let PLANT_PHOTOS=[];
+let ADD_MODE=false;
+
+const t=k=>(I18N[LANG]&&I18N[LANG][k])!=null?I18N[LANG][k]:I18N.en[k];
+const locCrop=c=>(LANG!=='en'&&CROP_I18N[LANG]&&CROP_I18N[LANG][c])||c;
+const locDisease=d=>(LANG!=='en'&&DISEASE_I18N[LANG]&&DISEASE_I18N[LANG][d])||d;
+const locPart=p=>p?(t('parts')[p]||p.replace(/_/g,' ').replace(/\b\w/g,ch=>ch.toUpperCase())):null;
+
+/* ---------------- Reviews & Live Field Accuracy ---------------- */
+const readReviews=()=>{try{return JSON.parse(localStorage.getItem('pdd_reviews'))||[]}catch{return []}};
+const saveReviews=arr=>{try{localStorage.setItem('pdd_reviews',JSON.stringify(arr.slice(0,200)))}catch{}};
+
+function renderReviewStats(){
+  const reviews=readReviews();
+  const total=reviews.length;
+  const correct=reviews.filter(r=>r.correct).length;
+  $('liveAccVal').textContent=total?`${(correct/total*100).toFixed(1)}%`:'\u2014';
+  $('liveAccLabel').textContent=t('liveAccLabel')(total);
+  const ul=$('revLog');ul.replaceChildren();
+  if(!total){
+    const li=el('li','',ul);
+    el('span',t('noReviews'),li).style.color='var(--muted)';
+    return;
+  }
+  reviews.slice(0,8).forEach(r=>{
+    const li=el('li','',ul);
+    const desc=r.correct
+      ?`✓ ${r.predicted||'Rejected'}`
+      :`✕ ${r.mistakeType||'Mistake'}: ${r.predicted||'Rejected'}${r.note?' — '+r.note:''}`;
+    el('span',desc,li);
+    el('span',r.time||'',li,'hist-right');
+  });
+}
+
+function appendReviewCard(parent,scanResult,scanId){
+  const box=el('div','',parent,'review-box no-print');
+  const existing=readReviews().find(r=>r.scanId===scanId);
+  if(existing){
+    el('p',`${t('revAlready')} (${existing.correct?'✓':'✕'})`,box,'review-done');
+    return;
+  }
+  el('p',t('revQ'),box,'review-q');
+  const btns=el('div','',box,'review-btns');
+  const yesBtn=el('button',`✓ ${t('revYes')}`,btns,'tab on');
+  const noBtn=el('button',`✕ ${t('revNo')}`,btns,'tab');
+  yesBtn.type='button';noBtn.type='button';
+
+  const predText=scanResult.ok?`${scanResult.crop} — ${scanResult.disease}`:(scanResult.part_label||'Rejected');
+  const finish=(entry)=>{
+    const arr=[entry,...readReviews()];
+    saveReviews(arr);
+    renderReviewStats();
+    box.replaceChildren();
+    el('p',t('revThanks'),box,'review-done');
+  };
+
+  yesBtn.onclick=()=>finish({
+    scanId,correct:true,predicted:predText,confidence:scanResult.confidence||null,
+    time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),
+  });
+
+  let form=null;
+  noBtn.onclick=()=>{
+    if(form){form.hidden=!form.hidden;return;}
+    form=el('div','',box,'review-form');
+    const typesRow=el('div','',form,'review-types');
+    let selectedType=t('revTypes')[0];
+    t('revTypes').forEach((lbl,i)=>{
+      const chip=el('button',lbl,typesRow,i===0?'tab on':'tab');
+      chip.type='button';chip.style.padding='5px 11px';chip.style.fontSize='.76rem';
+      chip.onclick=()=>{
+        selectedType=lbl;
+        [...typesRow.children].forEach(c=>c.classList.toggle('on',c===chip));
+      };
+    });
+    const noteIn=el('input','',form,'review-note');
+    noteIn.type='text';noteIn.placeholder=t('revNotePh');
+    const sub=el('button',t('revSubmit'),form,'tab on');
+    sub.type='button';sub.style.justifySelf='start';
+    sub.onclick=()=>finish({
+      scanId,correct:false,predicted:predText,confidence:scanResult.confidence||null,
+      mistakeType:selectedType,note:noteIn.value.trim(),
+      time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),
+    });
+  };
+}
+
+/* ---------------- Core UI Renderers ---------------- */
+function renderSteps(){
+  const ul=$('stepsList');ul.replaceChildren();
+  t('steps').forEach(([lead,body])=>{
+    const li=el('li','',ul);
+    li.append(makeCheckIcon());
+    const sp=el('span','',li);
+    el('b',lead+' ',sp);
+    sp.append(body);
+  });
+}
+
+function applyLang(){
+  document.documentElement.lang=LANG;
+  $('kickerHealth').textContent=t('kicker');
+  $('appTitle').textContent=t('title');
+  $('appSubtitle').textContent=t('subtitle');
+  $('statusText').textContent=API_OK===true?t('apiOnline'):API_OK===false?t('apiOffline'):t('apiChecking');
+  $('scopePill').textContent=t('scopeMulti')(NUM_CLASSES);
+  $('scanHeroTitle').innerHTML=t('scanHero');
+  $('heroClassesLabel').textContent=t('classesSub');
+  $('heatmapLabel').textContent=t('heatmap');
+  if(!PLANT_PHOTOS.length)$('fileInfo').textContent=t('tapHint');
+  $('samplesKicker').textContent=t('samplesKicker');
+  document.querySelectorAll('.sample-btn').forEach(btn=>{
+    const key=btn.dataset.sample;
+    const sp=btn.querySelector('span');
+    if(sp&&t('samples')[key])sp.textContent=t('samples')[key];
+  });
+  $('capTitle').textContent=t('capTitle');
+  $('capSub').textContent=t('capSub');
+  $('statAccLabel').textContent=t('statAcc');
+  $('statGateLabel').textContent=t('statGate');
+  $('statF1Label').textContent=t('statF1');
+  $('statImgsLabel').textContent=t('statImgs');
+  $('revLogTitle').textContent=t('revLogTitle');
+  $('exportRevBtn').textContent=t('exportJson');
+  $('resetRevBtn').textContent=t('reset');
+  $('how-heading').textContent=t('howTitle');
+  renderSteps();
+  $('cropsKicker').textContent=t('cropsKicker');
+  renderCropChips();
+  if(ACTIVE_CROP)renderCropDetail(ACTIVE_CROP,true);
+  $('soilTitle').textContent=t('soilTitle');
+  $('soilSub').textContent=t('soilSub');
+  $('soilNote').textContent=t('soilNote');
+  $('sDryLabel').textContent=t('sDry');
+  $('sWetLabel').textContent=t('sWet');
+  $('sReadLabel').textContent=t('sRead');
+  updateSoilCalc();
+  $('histTitle').textContent=t('histTitle');
+  $('footerBrandName').textContent=t('title');
+  $('footerDisclaimer').textContent=t('footer');
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));
+  renderReviewStats();
+  renderHistory();
+  if(LAST_RESULT)renderDiagnosis(LAST_RESULT,LAST_RESULT_ID);
+  else{
+    resetDiagHero();
+    if($('emptyPrompt'))$('emptyPrompt').textContent=t('emptyPrompt');
+  }
+}
 
 const resetDiagHero=()=>{
   $('diagCrop').textContent=t('readyCrop');
   $('diagTitle').innerHTML=t('readyTitle');
   $('diagScore').textContent='\u2014';
-  $('diagScoreLabel').textContent='confidence score';
+  $('diagScoreLabel').textContent=t('confLabel');
   $('diagMeterFill').style.height='28%';
   const b=$('diagBadges');b.replaceChildren();
   el('span','EfficientNet-B0',b,'frosted-badge');
 };
+
 const readHist=()=>{try{return JSON.parse(localStorage.getItem('pdd_hist'))||[]}catch{return []}};
 function renderHistory(){
   const ul=$('hist');ul.replaceChildren();
@@ -709,10 +1052,12 @@ function renderHistory(){
     const left=el('span','',li);
     left.style.display='inline-flex';left.style.alignItems='center';left.style.gap='10px';
     left.append(makeCheckIcon());
-    el('span',item.name,left);
+    const name=item.crop?`${locCrop(item.crop)} — ${locDisease(item.disease)}${item.extra||''}`:item.name;
+    el('span',name,left);
     el('span',`${item.pct} • ${item.time}`,li,'hist-right');
   });
 }
+
 function shrink(file,max=1024){
   return new Promise(res=>{
     const url=URL.createObjectURL(file),im=new Image();
@@ -730,15 +1075,20 @@ function shrink(file,max=1024){
   });
 }
 
-let CROP_MAP={};
-let ACTIVE_CROP=null;
+function renderCropChips(){
+  const chips=$('cropChips');chips.replaceChildren();
+  Object.keys(CROP_MAP).sort().forEach(crop=>{
+    const btn=el('button',locCrop(crop),chips,'chip');
+    btn.type='button';btn.dataset.crop=crop;
+    btn.classList.toggle('on',ACTIVE_CROP===crop);
+    btn.onclick=()=>renderCropDetail(crop,false);
+  });
+}
 
-function renderCropDetail(crop){
-  const box=$('cropDetail');
-  const chips=$('cropChips');
-  if(!crop||ACTIVE_CROP===crop){
-    ACTIVE_CROP=null;
-    box.hidden=true;
+function renderCropDetail(crop,keepOpen){
+  const box=$('cropDetail'),chips=$('cropChips');
+  if(!crop||(!keepOpen&&ACTIVE_CROP===crop)){
+    ACTIVE_CROP=null;box.hidden=true;
     [...chips.children].forEach(c=>c.classList.remove('on'));
     return;
   }
@@ -747,13 +1097,13 @@ function renderCropDetail(crop){
   const items=(CROP_MAP[crop]||[]).slice().sort((a,b)=>a.disease.localeCompare(b.disease));
   box.replaceChildren();
   const head=el('div','',box,'crop-detail-head');
-  el('strong',crop,head);
-  el('span',`${items.length} recorded ${items.length===1?'condition':'conditions'}`,head);
+  el('strong',locCrop(crop),head);
+  el('span',t('conditions')(items.length),head);
   const ul=el('ul','',box,'crop-diseases');
   items.forEach(item=>{
     const li=el('li','',ul);
-    el('span',item.disease,li);
-    el('span',item.status==='healthy'?'Healthy':'Diseased',li,'mini-badge '+(item.status==='healthy'?'healthy':'diseased'));
+    el('span',locDisease(item.disease),li);
+    el('span',item.status==='healthy'?t('healthy'):t('diseased'),li,'mini-badge '+(item.status==='healthy'?'healthy':'diseased'));
   });
   box.hidden=false;
 }
@@ -762,8 +1112,7 @@ function canonicalDiseaseKey(crop,disease){
   let s=disease.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   const c=crop.toLowerCase().replace(/\(.*?\)/g,'').trim();
   if(c&&s.startsWith(c+' '))s=s.slice(c.length+1).trim();
-  s=s.replace(/\bleaf\b/g,'').replace(/\s+/g,' ').trim();
-  return s;
+  return s.replace(/\bleaf\b/g,'').replace(/\s+/g,' ').trim();
 }
 
 async function loadCropBrowser(){
@@ -771,25 +1120,15 @@ async function loadCropBrowser(){
     const r=await fetch('/classes');
     if(!r.ok)return;
     const d=await r.json();
-    const map={};
-    const seen={};
+    const map={},seen={};
     (d.classes||[]).forEach(item=>{
       if(!item.label||item.label.startsWith('Background___'))return;
       if(!map[item.crop]){map[item.crop]=[];seen[item.crop]=new Set();}
       const key=canonicalDiseaseKey(item.crop,item.disease);
-      if(!seen[item.crop].has(key)){
-        seen[item.crop].add(key);
-        map[item.crop].push(item);
-      }
+      if(!seen[item.crop].has(key)){seen[item.crop].add(key);map[item.crop].push(item);}
     });
     CROP_MAP=map;
-    const chips=$('cropChips');chips.replaceChildren();
-    Object.keys(map).sort().forEach(crop=>{
-      const btn=el('button',crop,chips,'chip');
-      btn.type='button';
-      btn.dataset.crop=crop;
-      btn.onclick=()=>renderCropDetail(crop);
-    });
+    renderCropChips();
   }catch{}
 }
 
@@ -798,21 +1137,19 @@ async function loadHealth(){
     const r=await fetch('/health');
     if(!r.ok)throw new Error('bad');
     const d=await r.json();
+    API_OK=true;
+    if(d.num_classes)NUM_CLASSES=d.num_classes;
     $('statusDot').classList.remove('off');
-    $('statusText').textContent='API Online';
-    if(d.num_classes){
-      $('heroClasses').textContent=String(d.num_classes);
-      $('scopePill').textContent=d.multi_head?`${d.num_classes} Classes • Leaf/Stem/Root/Fruit`:`${d.num_classes} Classes • ${(d.crops||[]).length} Crops`;
-    }
+    $('statusText').textContent=t('apiOnline');
+    $('heroClasses').textContent=String(NUM_CLASSES);
+    $('scopePill').textContent=t('scopeMulti')(NUM_CLASSES);
     loadCropBrowser();
   }catch{
+    API_OK=false;
     $('statusDot').classList.add('off');
-    $('statusText').textContent='API Offline';
+    $('statusText').textContent=t('apiOffline');
   }
 }
-
-let PLANT_PHOTOS=[];
-let ADD_MODE=false;
 
 function savePendingSession(){
   try{
@@ -820,16 +1157,11 @@ function savePendingSession(){
     sessionStorage.setItem('pdd_pending',JSON.stringify(data));
   }catch{}
 }
-
 function blobToDataUrl(blob){
   return new Promise(res=>{
-    const fr=new FileReader();
-    fr.onload=()=>res(fr.result);
-    fr.onerror=()=>res('');
-    fr.readAsDataURL(blob);
+    const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>res('');fr.readAsDataURL(blob);
   });
 }
-
 async function restorePendingSession(){
   try{
     const raw=JSON.parse(sessionStorage.getItem('pdd_pending')||'[]');
@@ -842,34 +1174,25 @@ async function restorePendingSession(){
     if(PLANT_PHOTOS.length)renderPhotoTray();
   }catch{}
 }
-
 function clearPlantPhotos(){
   PLANT_PHOTOS.forEach(p=>{try{URL.revokeObjectURL(p.url)}catch{}});
-  PLANT_PHOTOS=[];
-  ADD_MODE=false;
+  PLANT_PHOTOS=[];ADD_MODE=false;LAST_RESULT=null;LAST_RESULT_ID=null;
   try{sessionStorage.removeItem('pdd_pending')}catch{}
-  $('photoTray').hidden=true;
-  $('photoTray').replaceChildren();
+  $('photoTray').hidden=true;$('photoTray').replaceChildren();
 }
-
 function renderPhotoTray(){
-  const tray=$('photoTray');
-  tray.replaceChildren();
-  if(PLANT_PHOTOS.length<2){
-    tray.hidden=true;
-    return;
-  }
-  el('span',`Comparing ${PLANT_PHOTOS.length}/4 photos`,tray,'tray-label');
+  const tray=$('photoTray');tray.replaceChildren();
+  if(PLANT_PHOTOS.length<2){tray.hidden=true;return;}
+  el('span',`${t('comparingTag')} (${PLANT_PHOTOS.length}/4)`,tray,'tray-label');
   PLANT_PHOTOS.forEach((p,idx)=>{
     const item=el('div','',tray,'tray-item');
     const im=el('img','',item);im.src=p.url;im.alt=`Photo ${idx+1}`;
     const rm=el('button','×',item,'tray-rm');
-    rm.type='button';rm.title='Remove photo';
-    rm.onclick=()=>{
+    rm.type='button';rm.onclick=()=>{
       try{URL.revokeObjectURL(p.url)}catch{}
       PLANT_PHOTOS.splice(idx,1);
       if(PLANT_PHOTOS.length)runComparison();
-      else{clearPlantPhotos();resetDiagHero();$('pics').hidden=true;$('out').replaceChildren();}
+      else{clearPlantPhotos();resetDiagHero();$('pics').hidden=true;$('out').replaceChildren();el('div',t('emptyPrompt'),$('out'),'empty-state').id='emptyPrompt';}
     };
   });
   tray.hidden=false;
@@ -879,26 +1202,111 @@ function appendExtraPhotoControls(parent,isUncertain){
   const actions=el('div','',parent,'retry-actions no-print');
   if(PLANT_PHOTOS.length<4){
     const addBtn=el('button',isUncertain?t('addUncertain'):t('addExtra'),actions,'tab on');
-    addBtn.type='button';
-    addBtn.onclick=()=>{ADD_MODE=true;$('extraFile').click();};
+    addBtn.type='button';addBtn.onclick=()=>{ADD_MODE=true;$('extraFile').click();};
   }
   if(!isUncertain){
     const pr=el('button',t('saveReport'),actions,'tab');
-    pr.type='button';
-    pr.onclick=()=>window.print();
+    pr.type='button';pr.onclick=()=>window.print();
   }
   if(PLANT_PHOTOS.length>0){
     const rst=el('button',t('startNew'),actions,'tab');
-    rst.type='button';
-    rst.onclick=()=>{
-      clearPlantPhotos();
-      resetDiagHero();
+    rst.type='button';rst.onclick=()=>{
+      clearPlantPhotos();resetDiagHero();
       $('pics').hidden=true;$('pics').replaceChildren();
       $('out').replaceChildren();
-      el('div','Tap + on the blue card or choose a quick test sample to start a new scan.',$('out'),'empty-state');
-      $('fileInfo').textContent='Tap + or drop a photo';
+      el('div',t('emptyPrompt'),$('out'),'empty-state').id='emptyPrompt';
+      $('fileInfo').textContent=t('tapHint');
     };
   }
+}
+
+function renderDiagnosis(d,scanId){
+  const pics=$('pics'),out=$('out');
+  const useMulti=(d.num_images||PLANT_PHOTOS.length)>1;
+  out.replaceChildren();
+  const renderPerImage=()=>{
+    if(!d.per_image||d.per_image.length<2)return;
+    const box=el('div','',out,'compare-box');
+    el('p',t('compTitle')(d.agreement||'combined'),box,'kicker');
+    const ul=el('ul','',box,'compare-list');
+    d.per_image.forEach(item=>{
+      const li=el('li','',ul);
+      const tag=item.is_soil?locPart('other_or_soil'):item.name;
+      el('span',`#${item.index}: ${tag}`,li);
+      el('span',item.is_soil?t('ignored'):`${(item.confidence*100).toFixed(1)}%`,li);
+    });
+  };
+  if(!d.ok){
+    $('diagCrop').textContent=useMulti?t('comparingTag'):t('notDetected');
+    $('diagTitle').textContent=t('needClearer');
+    $('diagScore').textContent='\u2014';
+    $('diagScoreLabel').textContent=t('addAngleSub');
+    $('diagMeterFill').style.height='14%';
+    const b=$('diagBadges');b.replaceChildren();
+    if(d.part)el('span',locPart(d.part),b,'frosted-badge');
+    renderPerImage();
+    el('p',d.reason||d.detail||'Prediction failed.',out,'callout');
+    if(d.top3&&d.top3.length){
+      el('p',`${t('closest')}: `+d.top3.map(x=>`${locCrop(x.crop)} — ${locDisease(x.name.includes('—')?x.name.split('—')[1].trim():x.name)} ${(x.p*100).toFixed(1)}%`).join(', '),out,'closest');
+    }
+    appendReviewCard(out,d,scanId);
+    appendExtraPhotoControls(out,true);
+    return;
+  }
+  if(d.heatmap&&!pics.querySelector('img[data-hm="1"]')){
+    pics.classList.remove('single');
+    const fig2=el('figure','',pics,'pic-box');
+    const hm=el('img','',fig2);hm.alt='Occlusion sensitivity heatmap';hm.src=d.heatmap;hm.dataset.hm='1';
+    el('figcaption',t('heatmapCap'),fig2);
+  }else if(pics.querySelector('img[data-hm="1"]')){
+    const cap=pics.querySelector('img[data-hm="1"]').nextElementSibling;
+    if(cap)cap.textContent=t('heatmapCap');
+  }
+  const pct=(d.confidence*100).toFixed(1);
+  $('diagCrop').textContent=locCrop(d.crop);
+  $('diagTitle').textContent=locDisease(d.disease);
+  $('diagScore').textContent=`${pct}%`;
+  $('diagScoreLabel').textContent=useMulti?t('combinedFrom')(d.images_used||PLANT_PHOTOS.length):t('confLabel');
+  $('diagMeterFill').style.height=`${Math.max(10,Math.min(100,d.confidence*100))}%`;
+  const badges=$('diagBadges');badges.replaceChildren();
+  if(useMulti)el('span',t('photosBadge')(d.num_images,d.agreement),badges,'frosted-badge');
+  if(d.part){
+    const pPct=d.part_confidence!=null?` ${(d.part_confidence*100).toFixed(0)}%`:'';
+    el('span',`${locPart(d.part)}${pPct}`,badges,'frosted-badge');
+  }
+  el('span',d.status==='healthy'?t('healthy'):t('diseased'),badges,'frosted-badge '+(d.status==='healthy'?'ok':'bad'));
+
+  renderPerImage();
+
+  const topBox=el('div','',out,'top3');
+  d.top3.forEach(item=>{
+    const row=el('div','',topBox,'top3-row');
+    const disPart=item.name.includes('—')?item.name.split('—')[1].trim():item.name;
+    el('span',`${locCrop(item.crop)} — ${locDisease(disPart)}`,row);
+    const mb=el('div','',row,'mini-bar');
+    el('div','',mb).style.width=(item.p*100).toFixed(1)+'%';
+    el('span',(item.p*100).toFixed(1)+'%',row).style.textAlign='right';
+  });
+
+  const tabs=el('div','',out,'tabs');
+  const list=el('ul','',out,'ios-list');
+  ['organic','chemical','prevention'].forEach(k=>{
+    const b=el('button',t(k),tabs,'tab');
+    b.type='button';
+    b.onclick=()=>{
+      [...tabs.children].forEach(x=>x.classList.toggle('on',x===b));
+      list.replaceChildren();
+      (d.remedy[k]||[]).forEach(step=>{
+        const li=el('li','',list);
+        li.append(makeCheckIcon());
+        el('span',step,li);
+      });
+    };
+  });
+  tabs.firstChild.click();
+  el('div',t('caution'),out,'callout');
+  appendReviewCard(out,d,scanId);
+  appendExtraPhotoControls(out,false);
 }
 
 async function runComparison(){
@@ -909,123 +1317,42 @@ async function runComparison(){
   const latest=PLANT_PHOTOS[PLANT_PHOTOS.length-1];
   const fig1=el('figure','',pics,'pic-box');
   const orig=el('img','',fig1);orig.alt='Uploaded image';orig.src=latest.url;
-  el('figcaption',PLANT_PHOTOS.length>1?`Latest photo (#${PLANT_PHOTOS.length})`:'Uploaded image',fig1);
-  $('fileInfo').textContent=PLANT_PHOTOS.length>1
-    ?`${PLANT_PHOTOS.length} photos of this plant`
-    :`${latest.name} (${(latest.size/1024).toFixed(0)} KB)`;
-  $('diagCrop').textContent=PLANT_PHOTOS.length>1?'Comparing photos':'Scanning';
-  $('diagTitle').textContent='Analyzing...';
+  el('figcaption',PLANT_PHOTOS.length>1?t('latestImg')(PLANT_PHOTOS.length):t('uploadedImg'),fig1);
+  $('fileInfo').textContent=PLANT_PHOTOS.length>1?`${PLANT_PHOTOS.length} photos`:`${latest.name} (${(latest.size/1024).toFixed(0)} KB)`;
+  $('diagCrop').textContent=PLANT_PHOTOS.length>1?t('comparingTag'):t('scanning');
+  $('diagTitle').textContent=t('analyzing');
   $('diagScore').textContent='...';
   const loading=el('div','',out,'empty-state');
   el('span','',loading,'spinner');
-  loading.append(PLANT_PHOTOS.length>1?`Comparing ${PLANT_PHOTOS.length} photos together...`:'Analyzing plant part & disease...');
+  loading.append(PLANT_PHOTOS.length>1?t('comparing')(PLANT_PHOTOS.length):t('analyzingMsg'));
 
   const explain=$('explain').checked?'true':'false';
   const useMulti=PLANT_PHOTOS.length>1;
   const body=new FormData();
-  if(useMulti){
-    PLANT_PHOTOS.forEach(p=>body.append('files',p.blob,p.name));
-  }else{
-    body.append('file',latest.blob,latest.name);
-  }
+  if(useMulti)PLANT_PHOTOS.forEach(p=>body.append('files',p.blob,p.name));
+  else body.append('file',latest.blob,latest.name);
   const url=(useMulti?'/predict-multi':'/predict')+'?explain='+explain;
 
   try{
     const r=await fetch(url,{method:'POST',body});
     const d=await r.json();
-    out.replaceChildren();
-
-    const renderPerImage=()=>{
-      if(!d.per_image||d.per_image.length<2)return;
-      const box=el('div','',out,'compare-box');
-      el('p',`Multi-photo comparison (${d.agreement||'combined'})`,box,'kicker');
-      const ul=el('ul','',box,'compare-list');
-      d.per_image.forEach(item=>{
-        const li=el('li','',ul);
-        const tag=item.is_soil?'Soil / Background':item.name;
-        el('span',`Photo ${item.index}: ${tag}`,li);
-        el('span',item.is_soil?'Ignored':`${(item.confidence*100).toFixed(1)}%`,li);
-      });
-    };
-
-    if(!r.ok||!d.ok){
-      $('diagCrop').textContent=useMulti?`${d.num_images||PLANT_PHOTOS.length} photos checked`:'Not detected';
-      $('diagTitle').textContent='Need a clearer photo';
-      $('diagScore').textContent='\u2014';
-      $('diagScoreLabel').textContent='add another angle to compare';
-      $('diagMeterFill').style.height='14%';
-      const b=$('diagBadges');b.replaceChildren();
-      const pl=formatPart(d);
-      if(pl){el('span',pl,b,'frosted-badge')}
-      if(useMulti){el('span',`${PLANT_PHOTOS.length} remembered`,b,'frosted-badge')}
-      renderPerImage();
-      el('p',d.reason||d.detail||'Prediction failed.',out,'callout');
-      if(d.top3&&d.top3.length){
-        el('p','Closest guesses: '+d.top3.map(t=>`${t.name} ${(t.p*100).toFixed(1)}%`).join(', '),out,'closest');
-      }
-      appendExtraPhotoControls(out,true);
-      return;
-    }
-
-    if(d.heatmap){
-      pics.classList.remove('single');
-      const fig2=el('figure','',pics,'pic-box');
-      const hm=el('img','',fig2);hm.alt='Occlusion sensitivity heatmap';hm.src=d.heatmap;
-      el('figcaption','Red: regions driving prediction',fig2);
-    }
-    const pct=(d.confidence*100).toFixed(1);
-    $('diagCrop').textContent=d.crop;
-    $('diagTitle').textContent=d.disease;
-    $('diagScore').textContent=`${pct}%`;
-    $('diagScoreLabel').textContent=useMulti?`combined from ${d.images_used||PLANT_PHOTOS.length} photos`:'confidence score';
-    $('diagMeterFill').style.height=`${Math.max(10,Math.min(100,d.confidence*100))}%`;
-    const badges=$('diagBadges');badges.replaceChildren();
-    if(useMulti){
-      el('span',`${d.num_images} photos (${d.agreement})`,badges,'frosted-badge');
-    }
-    const pl=formatPart(d);
-    if(pl){
-      const pPct=d.part_confidence!=null?` ${(d.part_confidence*100).toFixed(0)}%`:'';
-      el('span',`${pl}${pPct}`,badges,'frosted-badge');
-    }
-    el('span',d.status==='healthy'?'Healthy':'Diseased',badges,'frosted-badge '+(d.status==='healthy'?'ok':'bad'));
-
-    renderPerImage();
-
-    const topBox=el('div','',out,'top3');
-    d.top3.forEach(t=>{
-      const row=el('div','',topBox,'top3-row');
-      el('span',t.name,row);
-      const mb=el('div','',row,'mini-bar');
-      el('div','',mb).style.width=(t.p*100).toFixed(1)+'%';
-      el('span',(t.p*100).toFixed(1)+'%',row).style.textAlign='right';
-    });
-
-    const tabs=el('div','',out,'tabs');
-    const list=el('ul','',out,'ios-list');
-    ['organic','chemical','prevention'].forEach(k=>{
-      const b=el('button',t(k),tabs,'tab');
-      b.type='button';
-      b.onclick=()=>{
-        [...tabs.children].forEach(x=>x.classList.toggle('on',x===b));
-        list.replaceChildren();
-        (d.remedy[k]||[]).forEach(item=>{
-          const li=el('li','',list);
-          li.append(makeCheckIcon());
-          el('span',item,li);
-        });
+    LAST_RESULT=d;
+    LAST_RESULT_ID=`${Date.now()}_${Math.random().toString(36).slice(2,7)}`;
+    renderDiagnosis(d,LAST_RESULT_ID);
+    if(r.ok&&d.ok){
+      const entry={
+        name:d.remedy.name,crop:d.crop,disease:d.disease,
+        extra:useMulti?` (${PLANT_PHOTOS.length} photos)`:'',
+        pct:`${(d.confidence*100).toFixed(1)}%`,
+        time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),
       };
-    });
-    tabs.firstChild.click();
-    el('div',t('caution'),out,'callout');
-    appendExtraPhotoControls(out,false);
-    const entry={name:`${d.remedy.name}${useMulti?' ('+PLANT_PHOTOS.length+' photos)':''}`,pct:`${pct}%`,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
-    try{localStorage.setItem('pdd_hist',JSON.stringify([entry,...readHist()].slice(0,8)))}catch{}
-    renderHistory();
+      try{localStorage.setItem('pdd_hist',JSON.stringify([entry,...readHist()].slice(0,8)))}catch{}
+      renderHistory();
+    }
   }catch{
     resetDiagHero();
     out.replaceChildren();
-    el('p','Could not reach the prediction API. Please try again in a moment.',out,'callout');
+    el('p',t('apiOffline'),out,'callout');
     appendExtraPhotoControls(out,true);
   }
 }
@@ -1036,15 +1363,8 @@ async function scan(file,append=false){
   if(PLANT_PHOTOS.length>=4)PLANT_PHOTOS.shift();
   const shrunk=await shrink(file);
   const dataUrl=await blobToDataUrl(shrunk);
-  PLANT_PHOTOS.push({
-    blob:shrunk,
-    name:shrunk===file?file.name:'plant_photo.jpg',
-    size:file.size,
-    url:URL.createObjectURL(file),
-    dataUrl,
-  });
-  savePendingSession();
-  ADD_MODE=false;
+  PLANT_PHOTOS.push({blob:shrunk,name:shrunk===file?file.name:'plant_photo.jpg',size:file.size,url:URL.createObjectURL(file),dataUrl});
+  savePendingSession();ADD_MODE=false;
   await runComparison();
 }
 
@@ -1054,43 +1374,35 @@ function updateSoilCalc(){
   const pct=Math.max(0,Math.min(100,Math.round((dry-cur)/(dry-wet)*100)));
   $('soilPct').textContent=`${pct}%`;
   const badge=$('soilBadge'),adv=$('soilAdvice');
-  if(pct<30){badge.textContent='Dry';badge.className='mini-badge diseased';adv.textContent='Soil is dry — consider watering at the base.';}
-  else if(pct>75){badge.textContent='Wet';badge.className='mini-badge diseased';adv.textContent='Soil is very wet — avoid watering to prevent root rot.';}
-  else{badge.textContent='Optimal';badge.className='mini-badge healthy';adv.textContent='Balanced moisture — monitor daily.';}
+  if(pct<30){badge.textContent=t('soilDry');badge.className='mini-badge diseased';adv.textContent=t('advDry');}
+  else if(pct>75){badge.textContent=t('soilWet');badge.className='mini-badge diseased';adv.textContent=t('advWet');}
+  else{badge.textContent=t('soilOpt');badge.className='mini-badge healthy';adv.textContent=t('advOpt');}
 }
 
 $('file').onchange=e=>{scan(e.target.files[0],ADD_MODE);e.target.value=''};
 $('extraFile').onchange=e=>{scan(e.target.files[0],true);e.target.value=''};
 $('clearHist').onclick=()=>{try{localStorage.removeItem('pdd_hist')}catch{}renderHistory()};
-$('capToggle').onclick=()=>{
-  const btn=$('capToggle'),panel=$('capPanel');
-  const open=panel.hidden;
-  panel.hidden=!open;
-  btn.setAttribute('aria-expanded',String(open));
+$('exportRevBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify(readReviews(),null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='plant_disease_reviews.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
-$('soilToggle').onclick=()=>{
-  const btn=$('soilToggle'),panel=$('soilPanel');
-  const open=panel.hidden;
-  panel.hidden=!open;
-  btn.setAttribute('aria-expanded',String(open));
-};
+$('resetRevBtn').onclick=()=>{try{localStorage.removeItem('pdd_reviews')}catch{}renderReviewStats();};
+$('capToggle').onclick=()=>{const b=$('capToggle'),p=$('capPanel');const open=p.hidden;p.hidden=!open;b.setAttribute('aria-expanded',String(open));};
+$('soilToggle').onclick=()=>{const b=$('soilToggle'),p=$('soilPanel');const open=p.hidden;p.hidden=!open;b.setAttribute('aria-expanded',String(open));};
 ['sDry','sWet','sRead'].forEach(id=>$(id).addEventListener('input',updateSoilCalc));
-document.querySelectorAll('.lang-btn').forEach(btn=>{
-  btn.onclick=()=>{LANG=btn.dataset.lang;applyLang();};
-});
+document.querySelectorAll('.lang-btn').forEach(btn=>{btn.onclick=()=>{LANG=btn.dataset.lang;applyLang();};});
 const drop=$('drop');
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')};
 drop.ondragleave=()=>drop.classList.remove('drag');
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');scan(e.dataTransfer.files[0],false)};
 document.querySelectorAll('.sample-btn').forEach(btn=>{
   btn.onclick=async()=>{
-    const src=btn.dataset.src;
-    const r=await fetch(src);
-    const blob=await r.blob();
+    const src=btn.dataset.src,r=await fetch(src),blob=await r.blob();
     scan(new File([blob],src.split('/').pop(),{type:blob.type||'image/jpeg'}),false);
   };
 });
-updateSoilCalc();renderHistory();loadHealth();restorePendingSession();
+applyLang();loadHealth();restorePendingSession();
 </script>
 </body>
 </html>
