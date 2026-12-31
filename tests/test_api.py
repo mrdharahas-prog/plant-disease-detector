@@ -48,12 +48,14 @@ def test_remedies_schema_complete() -> None:
 
 def test_exported_classes_map_cleanly_to_remedies() -> None:
     classes = json.loads(CLASSES_PATH.read_text(encoding="utf-8"))
-    assert len(classes) == 87
+    assert len(classes) == 66
     assert "Background___soil_or_other" in classes
-    remedy = webapp_module.remedy_for("datasets___Tomato___Early_blight")
+    assert "Potato_root___dry_rot" in classes
+    assert "Cinnamon_stem___RoughBark" in classes
+    remedy = webapp_module.remedy_for("Tomato___Early_blight")
     assert remedy["crop"] == "Tomato"
     assert "mancozeb" in " ".join(remedy["chemical"]).lower()
-    corn = webapp_module.remedy_for("datasets___Corn_rust_leaf", part="fruit")
+    corn = webapp_module.remedy_for("Corn_(maize)___Common_rust_", part="fruit")
     assert corn["crop"] == "Corn (maize)"
     assert "Fruit" not in corn["name"]
 
@@ -70,16 +72,17 @@ def test_health_and_classes_endpoints(client: TestClient) -> None:
     assert health.status_code == 200
     data = health.json()
     assert data["status"] == "ok"
-    assert data["num_classes"] == 87
+    assert data["num_classes"] == 66
     assert data["multi_head"] is True
+    assert "root" in data["part_classes"]
     assert "other_or_soil" in data["part_classes"]
     assert len(data["crops"]) >= 14
 
     classes_resp = client.get("/classes")
     assert classes_resp.status_code == 200
     payload = classes_resp.json()
-    assert payload["count"] == 87
-    assert len(payload["classes"]) == 87
+    assert payload["count"] == 66
+    assert len(payload["classes"]) == 66
 
 
 def test_home_page_served(client: TestClient) -> None:

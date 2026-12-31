@@ -98,6 +98,12 @@ def fallback_remedy(label: str, part: str | None = None) -> dict:
     if "___" in clean:
         crop_raw, disease_raw = clean.split("___", 1)
         crop = crop_raw.replace("_", " ").strip()
+        if crop.lower() == "cinnamon stem":
+            crop = "Cinnamon (stem)"
+        elif crop.lower() == "potato root":
+            crop = "Potato (root/tuber)"
+        elif crop.lower() == "tomato fruit":
+            crop = "Tomato (fruit)"
     else:
         crop = _infer_crop_from_label(clean, part=part)
         disease_raw = clean
@@ -310,7 +316,7 @@ def _format_part_label(part: str | None) -> str | None:
     if not part:
         return None
     if part == "other_or_soil":
-        return "Soil / Background"
+        return "Non-Plant / Soil"
     return part.replace("_", " ").title()
 
 
@@ -336,7 +342,7 @@ def _build_prediction_response(
                 "part": detected_part,
                 "part_label": _format_part_label(detected_part),
                 "part_confidence": part_conf,
-                "reason": "This looks like soil or background rather than an infected plant leaf, stem, root, or fruit.",
+                "reason": "This looks like soil, background, or a non-plant object rather than a plant leaf, stem, root, or fruit.",
             }
             if extra:
                 resp.update(extra)

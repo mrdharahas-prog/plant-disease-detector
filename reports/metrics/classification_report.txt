@@ -1,111 +1,97 @@
-                                                               precision    recall  f1-score   support
+                                                    precision    recall  f1-score   support
 
-                                   Background___soil_or_other     0.9939    0.9939    0.9939       165
-                                   datasets___Apple_Scab_Leaf     1.0000    0.5714    0.7273        14
-                                datasets___Apple___Apple_scab     1.0000    1.0000    1.0000        60
-                                 datasets___Apple___Black_rot     1.0000    1.0000    1.0000        61
-                          datasets___Apple___Cedar_apple_rust     1.0000    1.0000    1.0000        41
-                                   datasets___Apple___healthy     0.9859    1.0000    0.9929        70
-                                        datasets___Apple_leaf     0.9000    0.6923    0.7826        13
-                                   datasets___Apple_rust_leaf     0.7000    0.8750    0.7778        16
-                                    datasets___Bacterial Spot     1.0000    1.0000    1.0000        56
-                                  datasets___Bell_pepper_leaf     0.6000    0.5000    0.5455         6
-                             datasets___Bell_pepper_leaf_spot     0.9091    0.8333    0.8696        12
-                               datasets___Blueberry___healthy     1.0000    0.9855    0.9927        69
-                                    datasets___Blueberry_leaf     0.8667    0.7647    0.8125        17
-                              datasets___Cercospora leaf mold     1.0000    1.0000    1.0000        23
-          datasets___Cherry_(including_sour)___Powdery_mildew     0.9848    1.0000    0.9924        65
-                 datasets___Cherry_(including_sour)___healthy     1.0000    1.0000    1.0000        64
-                                       datasets___Cherry_leaf     0.6000    0.6667    0.6316         9
-datasets___Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot     0.9032    0.9655    0.9333        58
-                       datasets___Corn_(maize)___Common_rust_     1.0000    1.0000    1.0000        67
-               datasets___Corn_(maize)___Northern_Leaf_Blight     0.9516    0.9077    0.9291        65
-                            datasets___Corn_(maize)___healthy     0.9853    1.0000    0.9926        67
-                               datasets___Corn_Gray_leaf_spot     0.6667    0.8000    0.7273        10
-                                  datasets___Corn_leaf_blight     0.8621    0.8621    0.8621        29
-                                    datasets___Corn_rust_leaf     1.0000    0.8889    0.9412        18
-                                      datasets___Early Blight     1.0000    1.0000    1.0000        31
-                                 datasets___Grape___Black_rot     1.0000    1.0000    1.0000        68
-                      datasets___Grape___Esca_(Black_Measles)     1.0000    1.0000    1.0000        67
-        datasets___Grape___Leaf_blight_(Isariopsis_Leaf_Spot)     1.0000    1.0000    1.0000        66
-                                   datasets___Grape___healthy     0.9815    1.0000    0.9907        53
-                                           datasets___Healthy     1.0000    1.0000    1.0000        15
-                                     datasets___Insect Damage     1.0000    1.0000    1.0000        50
-                                       datasets___Late Blight     1.0000    1.0000    1.0000        24
-                                        datasets___Leaf Miner     1.0000    1.0000    1.0000        75
-                                         datasets___Leaf Mold     1.0000    1.0000    1.0000        10
-          datasets___Orange___Haunglongbing_(Citrus_greening)     1.0000    1.0000    1.0000        73
-                            datasets___Peach___Bacterial_spot     1.0000    1.0000    1.0000        70
-                                   datasets___Peach___healthy     1.0000    1.0000    1.0000        49
-                                        datasets___Peach_leaf     0.6818    0.8824    0.7692        17
-                     datasets___Pepper,_bell___Bacterial_spot     0.9851    1.0000    0.9925        66
-                            datasets___Pepper,_bell___healthy     1.0000    0.9855    0.9927        69
-                             datasets___Potato___Early_blight     0.9848    1.0000    0.9924        65
-                              datasets___Potato___Late_blight     1.0000    1.0000    1.0000        67
-                                  datasets___Potato___healthy     1.0000    1.0000    1.0000        23
-                          datasets___Potato_leaf_early_blight     0.6500    0.5000    0.5652        26
-                           datasets___Potato_leaf_late_blight     0.6296    0.5484    0.5862        31
-                               datasets___Raspberry___healthy     1.0000    1.0000    1.0000        51
-                                    datasets___Raspberry_leaf     0.9444    0.9444    0.9444        18
-                                         datasets___RoughBark     0.9600    1.0000    0.9796        24
-                                     datasets___Soyabean_leaf     0.7692    1.0000    0.8696        10
-                                 datasets___Soybean___healthy     1.0000    1.0000    1.0000        72
-                                      datasets___Spider Mites     1.0000    1.0000    1.0000        46
-                        datasets___Squash_Powdery_mildew_leaf     0.8571    0.9474    0.9000        19
-                           datasets___Squash___Powdery_mildew     1.0000    1.0000    1.0000        70
-                          datasets___Strawberry___Leaf_scorch     1.0000    1.0000    1.0000        68
-                              datasets___Strawberry___healthy     1.0000    1.0000    1.0000        54
-                                   datasets___Strawberry_leaf     0.8667    0.9286    0.8966        14
-                                      datasets___StripeCanker     1.0000    0.9600    0.9796        25
-                            datasets___Tomato Leaf Curl Virus     1.0000    1.0000    1.0000        59
-                          datasets___Tomato_Early_blight_leaf     0.2727    0.2308    0.2500        13
-                         datasets___Tomato_Septoria_leaf_spot     0.5484    0.7083    0.6182        24
-                           datasets___Tomato___Bacterial_spot     0.9589    0.9859    0.9722        71
-                             datasets___Tomato___Early_blight     0.9851    1.0000    0.9925        66
-                              datasets___Tomato___Late_blight     0.9324    0.9718    0.9517        71
-                                datasets___Tomato___Leaf_Mold     0.9851    1.0000    0.9925        66
-                       datasets___Tomato___Septoria_leaf_spot     0.9853    0.9853    0.9853        68
-     datasets___Tomato___Spider_mites Two-spotted_spider_mite     0.9857    1.0000    0.9928        69
-                              datasets___Tomato___Target_Spot     0.9848    0.9559    0.9701        68
-            datasets___Tomato___Tomato_Yellow_Leaf_Curl_Virus     0.9861    0.9726    0.9793        73
-                      datasets___Tomato___Tomato_mosaic_virus     1.0000    1.0000    1.0000        50
-                                  datasets___Tomato___healthy     1.0000    1.0000    1.0000        69
-                                       datasets___Tomato_leaf     0.7273    1.0000    0.8421         8
-                        datasets___Tomato_leaf_bacterial_spot     0.2857    0.2500    0.2667        16
-                           datasets___Tomato_leaf_late_blight     0.5263    0.5882    0.5556        17
-                          datasets___Tomato_leaf_mosaic_virus     0.2500    0.1250    0.1667         8
-                          datasets___Tomato_leaf_yellow_virus     0.9167    0.9167    0.9167        36
-                                  datasets___Tomato_mold_leaf     0.6000    0.4286    0.5000        14
-                                       datasets___anthracnose     1.0000    1.0000    1.0000        30
-                                            datasets___blight     1.0000    0.9000    0.9474        20
-                                           datasets___blossom     1.0000    1.0000    1.0000        21
-                                              datasets___buck     1.0000    1.0000    1.0000         4
-                                          datasets___catfaced     0.8889    0.8889    0.8889         9
-                                             datasets___crack     0.9444    1.0000    0.9714        34
-                                        datasets___grape_leaf     0.8182    0.8182    0.8182        11
-                              datasets___grape_leaf_black_rot     0.9091    0.8333    0.8696        12
-                                           datasets___healthy     1.0000    0.9200    0.9583        25
-                                              datasets___mold     1.0000    1.0000    1.0000        34
-                                              datasets___spot     1.0000    1.0000    1.0000         8
+                                Apple___Apple_scab     0.9909    0.9646    0.9776       113
+                                 Apple___Black_rot     1.0000    1.0000    1.0000       113
+                          Apple___Cedar_apple_rust     0.9897    0.9796    0.9846        98
+                                   Apple___healthy     0.9739    0.9912    0.9825       113
+                        Background___soil_or_other     0.9926    0.9950    0.9938       404
+                               Blueberry___healthy     0.9735    0.9735    0.9735       113
+          Cherry_(including_sour)___Powdery_mildew     1.0000    1.0000    1.0000       112
+                 Cherry_(including_sour)___healthy     1.0000    0.9823    0.9911       113
+                         Cinnamon_stem___RoughBark     0.9600    1.0000    0.9796        24
+                      Cinnamon_stem___StripeCanker     1.0000    0.9600    0.9796        25
+Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot     0.9292    0.9375    0.9333       112
+                       Corn_(maize)___Common_rust_     1.0000    0.9823    0.9911       113
+               Corn_(maize)___Northern_Leaf_Blight     0.9286    0.9286    0.9286       112
+                            Corn_(maize)___healthy     1.0000    1.0000    1.0000       112
+                                 Grape___Black_rot     1.0000    0.9823    0.9911       113
+                      Grape___Esca_(Black_Measles)     1.0000    1.0000    1.0000       113
+        Grape___Leaf_blight_(Isariopsis_Leaf_Spot)     1.0000    1.0000    1.0000       112
+                                   Grape___healthy     0.9820    0.9732    0.9776       112
+          Orange___Haunglongbing_(Citrus_greening)     1.0000    1.0000    1.0000       112
+                            Peach___Bacterial_spot     1.0000    1.0000    1.0000       112
+                                   Peach___healthy     0.9739    1.0000    0.9868       112
+                     Pepper,_bell___Bacterial_spot     0.9823    0.9823    0.9823       113
+                            Pepper,_bell___healthy     1.0000    0.9912    0.9956       113
+                             Potato___Early_blight     0.9565    0.9821    0.9692       112
+                              Potato___Late_blight     1.0000    0.9204    0.9585       113
+                                  Potato___healthy     1.0000    1.0000    1.0000        46
+                         Potato_root___common_scab     1.0000    1.0000    1.0000        75
+                                 Potato_root___cut     1.0000    1.0000    1.0000        75
+                             Potato_root___dry_rot     1.0000    1.0000    1.0000        75
+                            Potato_root___gangrene     1.0000    1.0000    1.0000        75
+                             Potato_root___healthy     1.0000    1.0000    1.0000        75
+                     Potato_root___violet_root_rot     1.0000    1.0000    1.0000        75
+                               Raspberry___healthy     0.9649    0.9735    0.9692       113
+                                 Soybean___healthy     0.9818    0.9558    0.9686       113
+                           Squash___Powdery_mildew     1.0000    0.9823    0.9911       113
+                          Strawberry___Leaf_scorch     1.0000    1.0000    1.0000       113
+                              Strawberry___healthy     0.9569    0.9911    0.9737       112
+                           Tomato___Bacterial_spot     0.9469    0.9554    0.9511       112
+                             Tomato___Early_blight     0.9316    0.9732    0.9520       112
+                              Tomato___Late_blight     0.9381    0.9464    0.9422       112
+                                Tomato___Leaf_Mold     0.9820    0.9646    0.9732       113
+                       Tomato___Septoria_leaf_spot     0.9316    0.9646    0.9478       113
+     Tomato___Spider_mites Two-spotted_spider_mite     1.0000    1.0000    1.0000       112
+                              Tomato___Target_Spot     1.0000    0.9912    0.9956       113
+            Tomato___Tomato_Yellow_Leaf_Curl_Virus     0.9483    0.9735    0.9607       113
+                      Tomato___Tomato_mosaic_virus     0.9820    0.9732    0.9776       112
+                                  Tomato___healthy     1.0000    0.9912    0.9956       113
+                     Tomato_fruit___Bacterial Spot     1.0000    1.0000    1.0000        56
+               Tomato_fruit___Cercospora leaf mold     1.0000    1.0000    1.0000        23
+                       Tomato_fruit___Early Blight     1.0000    1.0000    1.0000        31
+                            Tomato_fruit___Healthy     1.0000    1.0000    1.0000        15
+                      Tomato_fruit___Insect Damage     1.0000    1.0000    1.0000        50
+                        Tomato_fruit___Late Blight     1.0000    1.0000    1.0000        25
+                         Tomato_fruit___Leaf Miner     1.0000    1.0000    1.0000        75
+                          Tomato_fruit___Leaf Mold     1.0000    1.0000    1.0000        10
+                       Tomato_fruit___Spider Mites     1.0000    1.0000    1.0000        46
+             Tomato_fruit___Tomato Leaf Curl Virus     1.0000    1.0000    1.0000        59
+                        Tomato_fruit___anthracnose     1.0000    1.0000    1.0000        30
+                             Tomato_fruit___blight     0.9500    0.9500    0.9500        20
+                            Tomato_fruit___blossom     0.9545    1.0000    0.9767        21
+                               Tomato_fruit___buck     0.8000    1.0000    0.8889         4
+                           Tomato_fruit___catfaced     0.8571    0.6667    0.7500         9
+                              Tomato_fruit___crack     0.8919    0.9706    0.9296        34
+                            Tomato_fruit___healthy     0.9730    0.9730    0.9730        37
+                               Tomato_fruit___mold     1.0000    1.0000    1.0000        34
+                               Tomato_fruit___spot     1.0000    0.8750    0.9333         8
 
-                                                     accuracy                         0.9593      3635
-                                                    macro avg     0.9047    0.9021    0.9008      3635
-                                                 weighted avg     0.9589    0.9593    0.9581      3635
+                                          accuracy                         0.9826      5686
+                                         macro avg     0.9791    0.9787    0.9784      5686
+                                      weighted avg     0.9829    0.9826    0.9826      5686
 
 
 Accuracy by source: {
-  "datasets": 0.9593
+  "caltech-101": 1.0,
+  "cinnamon-plant-stem-and-branch-disease-dataset": 0.9796,
+  "comprehensive-soil-classification-datasets": 0.986,
+  "plantdoc-dataset": 0.7352,
+  "plantvillage-dataset": 0.9967,
+  "potato-crop-disease-and-health-dataset": 1.0,
+  "tomato-disease-dataset-both-leaf-and-fruit": 0.9881
 }
 
 Plant-part gate report:
                precision    recall  f1-score   support
 
-         leaf     0.9965    0.9969    0.9967      2556
-         stem     1.0000    1.0000    1.0000        49
-        fruit     0.9908    0.9908    0.9908       865
-other_or_soil     1.0000    0.9939    0.9970       165
+         leaf     0.9983    0.9993    0.9988      4196
+         stem     1.0000    0.9796    0.9897        49
+         root     1.0000    1.0000    1.0000       450
+        fruit     1.0000    1.0000    1.0000       587
+other_or_soil     0.9925    0.9851    0.9888       404
 
-     accuracy                         0.9953      3635
-    macro avg     0.9968    0.9954    0.9961      3635
- weighted avg     0.9953    0.9953    0.9953      3635
+     accuracy                         0.9982      5686
+    macro avg     0.9982    0.9928    0.9955      5686
+ weighted avg     0.9982    0.9982    0.9982      5686
 

@@ -421,7 +421,7 @@ footer{
         <button class="lang-btn" type="button" data-lang="hi">HI</button>
       </div>
       <span class="pill"><span class="dot" id="statusDot"></span><span id="statusText">Checking API...</span></span>
-      <span class="pill dark" id="scopePill">87 Classes &bull; Multi-Part</span>
+      <span class="pill dark" id="scopePill">66 Classes &bull; Multi-Part</span>
     </div>
   </header>
 
@@ -435,8 +435,8 @@ footer{
           <div class="hero-meta">
             <div class="v-meter" aria-hidden="true"><div style="height:82%"></div></div>
             <div class="hero-stat">
-              <strong id="heroClasses">87</strong>
-              <span>classes across leaf, stem &amp; fruit</span>
+              <strong id="heroClasses">66</strong>
+              <span>classes across leaf, stem, root &amp; fruit</span>
             </div>
           </div>
           <div class="hero-actions">
@@ -529,10 +529,10 @@ footer{
     </button>
     <div id="capPanel" class="cap-panel" hidden>
       <div class="stats">
-        <div class="stat"><div class="v">95.93%</div><div class="k">Multi-Part Test Accuracy</div></div>
-        <div class="stat"><div class="v">99.53%</div><div class="k">Plant-Part &amp; Soil Gate</div></div>
-        <div class="stat"><div class="v">0.9008</div><div class="k">Macro F1 (87 classes)</div></div>
-        <div class="stat"><div class="v">3,635</div><div class="k">Held-Out Test Images</div></div>
+        <div class="stat"><div class="v">98.26%</div><div class="k">Multi-Part Test Accuracy</div></div>
+        <div class="stat"><div class="v">99.82%</div><div class="k">Part &amp; Non-Plant Gate</div></div>
+        <div class="stat"><div class="v">0.9784</div><div class="k">Macro F1 (66 classes)</div></div>
+        <div class="stat"><div class="v">5,686</div><div class="k">Held-Out Test Images</div></div>
       </div>
     </div>
   </section>
@@ -684,7 +684,7 @@ const applyLang=()=>{
   document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));
   renderHistory();
 };
-const formatPart=(d)=>d.part_label||(d.part==='other_or_soil'?'Soil / Background':d.part?(d.part[0].toUpperCase()+d.part.slice(1)):null);
+const formatPart=(d)=>d.part_label||(d.part==='other_or_soil'?'Non-Plant / Soil':d.part?(d.part[0].toUpperCase()+d.part.slice(1)):null);
 
 const resetDiagHero=()=>{
   $('diagCrop').textContent=t('readyCrop');
@@ -802,7 +802,7 @@ async function loadHealth(){
     $('statusText').textContent='API Online';
     if(d.num_classes){
       $('heroClasses').textContent=String(d.num_classes);
-      $('scopePill').textContent=d.multi_head?`${d.num_classes} Classes • Leaf/Stem/Fruit/Soil`:`${d.num_classes} Classes • ${(d.crops||[]).length} Crops`;
+      $('scopePill').textContent=d.multi_head?`${d.num_classes} Classes • Leaf/Stem/Root/Fruit`:`${d.num_classes} Classes • ${(d.crops||[]).length} Crops`;
     }
     loadCropBrowser();
   }catch{

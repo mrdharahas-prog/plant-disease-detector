@@ -1,11 +1,29 @@
 {
   "arch": "efficientnet_b0",
   "multi_head": true,
-  "num_classes": 87,
+  "num_classes": 66,
   "num_parts": 5,
   "image_size": 224,
+  "dropout": 0.3,
   "output_names": [
     "logits",
     "part_logits"
-  ]
+  ],
+  "part_classes": [
+    "leaf",
+    "stem",
+    "root",
+    "fruit",
+    "other_or_soil"
+  ],
+  "accuracy_by_source": {
+    "caltech-101": 1.0,
+    "cinnamon-plant-stem-and-branch-disease-dataset": 0.9796,
+    "comprehensive-soil-classification-datasets": 0.986,
+    "plantdoc-dataset": 0.7352,
+    "plantvillage-dataset": 0.9967,
+    "potato-crop-disease-and-health-dataset": 1.0,
+    "tomato-disease-dataset-both-leaf-and-fruit": 0.9881
+  },
+  "best_val_macro_f1": 0.9817
 }

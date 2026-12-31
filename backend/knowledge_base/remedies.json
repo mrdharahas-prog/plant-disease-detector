@@ -847,5 +847,172 @@
       "Raise seedlings under insect-proof netting.",
       "Grow TYLCV-resistant tomato hybrids."
     ]
+  },
+  "Potato_root___common_scab": {
+    "crop": "Potato (root/tuber)",
+    "disease": "Common scab",
+    "name": "Potato (root/tuber) — Common scab",
+    "status": "diseased",
+    "organic": [
+      "Maintain steady soil moisture during early tuber initiation (4-6 weeks).",
+      "Keep soil slightly acidic (pH 5.0-5.5) and avoid fresh uncomposted manure."
+    ],
+    "chemical": [
+      "No foliar cure; consult your agriculture officer regarding certified seed-tuber treatments before planting."
+    ],
+    "prevention": [
+      "Plant scab-resistant potato varieties and certified disease-free seed tubers.",
+      "Rotate with non-host crops for 3-4 years."
+    ]
+  },
+  "Potato_root___dry_rot": {
+    "crop": "Potato (root/tuber)",
+    "disease": "Dry rot",
+    "name": "Potato (root/tuber) — Dry rot",
+    "status": "diseased",
+    "organic": [
+      "Remove and destroy dry, shriveled tubers before storage to prevent spread.",
+      "Cure harvested tubers at cool, humid, well-ventilated conditions so cuts suberize."
+    ],
+    "chemical": [
+      "Last option: labeled seed-tuber fungicide treatment only before planting per local agriculture officer advice."
+    ],
+    "prevention": [
+      "Avoid bruising or cutting tubers during harvest and transport.",
+      "Clean and disinfect storage bins before loading new potatoes."
+    ]
+  },
+  "Potato_root___violet_root_rot": {
+    "crop": "Potato (root/tuber)",
+    "disease": "Violet root rot",
+    "name": "Potato (root/tuber) — Violet root rot",
+    "status": "diseased",
+    "organic": [
+      "Destroy infected tubers and remove weed hosts (like docks/dandelions).",
+      "Improve field drainage to avoid waterlogged patches."
+    ],
+    "chemical": [
+      "No curative spray; consult your local agriculture officer for soil sanitation guidance."
+    ],
+    "prevention": [
+      "Rotate out of root crops (potato, carrot, beet) for at least 4 years.",
+      "Use clean, certified seed tubers."
+    ]
+  },
+  "Potato_root___gangrene": {
+    "crop": "Potato (root/tuber)",
+    "disease": "Gangrene (Phoma rot)",
+    "name": "Potato (root/tuber) — Gangrene (Phoma rot)",
+    "status": "diseased",
+    "organic": [
+      "Sort out and destroy damaged or sunken dark-rotted tubers immediately.",
+      "Allow tubers to dry and cure well before cold storage."
+    ],
+    "chemical": [
+      "Consult your local agriculture officer for approved post-harvest or seed treatments."
+    ],
+    "prevention": [
+      "Harvest during dry conditions and minimize mechanical injury.",
+      "Destroy crop haulms cleanly before harvest."
+    ]
+  },
+  "Potato_root___healthy": {
+    "crop": "Potato (root/tuber)",
+    "disease": "Healthy tuber",
+    "name": "Potato (root/tuber) — Healthy tuber",
+    "status": "healthy",
+    "organic": [
+      "No treatment needed."
+    ],
+    "chemical": [
+      "Do not spray."
+    ],
+    "prevention": [
+      "Store in cool, dark, well-ventilated conditions.",
+      "Inspect periodically for bruises or soft spots."
+    ]
+  },
+  "Potato_root___cut": {
+    "crop": "Potato (root/tuber)",
+    "disease": "Mechanical cut / wound",
+    "name": "Potato (root/tuber) — Mechanical cut",
+    "status": "diseased",
+    "organic": [
+      "Separate cut tubers for immediate use — wounds invite dry rot and soft rot.",
+      "Cure undamaged tubers cleanly before long-term storage."
+    ],
+    "chemical": [
+      "No chemical spray needed for mechanical injury."
+    ],
+    "prevention": [
+      "Adjust harvester blades/digging depth and handle tubers gently."
+    ]
+  },
+  "Cinnamon_stem___RoughBark": {
+    "crop": "Cinnamon (stem)",
+    "disease": "Rough bark disease",
+    "name": "Cinnamon (stem) — Rough bark disease",
+    "status": "diseased",
+    "organic": [
+      "Prune and destroy heavily affected bark branches and dead twigs.",
+      "Improve plantation drainage, sunlight, and spacing to lower bark wetness."
+    ],
+    "chemical": [
+      "Last option: copper-based protective spray on affected stems only as advised by your local agriculture officer."
+    ],
+    "prevention": [
+      "Sanitize pruning knives between plants.",
+      "Avoid mechanical stem wounds during harvesting."
+    ]
+  },
+  "Cinnamon_stem___StripeCanker": {
+    "crop": "Cinnamon (stem)",
+    "disease": "Stripe canker",
+    "name": "Cinnamon (stem) — Stripe canker",
+    "status": "diseased",
+    "organic": [
+      "Remove infected stem tissue with a clean knife and destroy diseased cuttings.",
+      "Apply approved Trichoderma-based paste or protective wound cover where recommended."
+    ],
+    "chemical": [
+      "Last option: consult your local agriculture officer for labeled copper or metalaxyl stem treatments."
+    ],
+    "prevention": [
+      "Avoid harvesting or pruning during heavy rain.",
+      "Improve field drainage around the root collar."
+    ]
+  },
+  "Tomato_fruit___blossom": {
+    "crop": "Tomato (fruit)",
+    "disease": "Blossom-end rot",
+    "name": "Tomato (fruit) — Blossom-end rot",
+    "status": "diseased",
+    "organic": [
+      "Remove severely affected fruits so the plant directs energy to healthy fruit.",
+      "Maintain steady, even soil watering and apply organic mulch."
+    ],
+    "chemical": [
+      "No fungicide cures this calcium-transport disorder. Consult your agriculture officer before foliar calcium sprays."
+    ],
+    "prevention": [
+      "Water consistently at the base rather than alternating dry and soaked soil.",
+      "Target soil pH 6.0-6.8 and avoid excess nitrogen."
+    ]
+  },
+  "Tomato_fruit___anthracnose": {
+    "crop": "Tomato (fruit)",
+    "disease": "Anthracnose",
+    "name": "Tomato (fruit) — Anthracnose",
+    "status": "diseased",
+    "organic": [
+      "Harvest ripe fruit promptly and remove/destroy sunken spotted fruits.",
+      "Mulch beneath plants to stop soil-borne fungal splash."
+    ],
+    "chemical": [
+      "Last option: labeled protective fungicide following pre-harvest waiting periods."
+    ],
+    "prevention": [
+      "Stake plants off damp soil and rotate crops 2-3 years."
+    ]
   }
 }
